@@ -3949,6 +3949,16 @@
         "retracted": "Retracted"
       }
     },
+    "region-user": {
+      "title": "Region accounts"
+    },
+    "region-admin": {
+      "title": "Region administrators",
+      "subtitle": "Administrator accounts of this region. They are granted and synchronized by the water platform and are read-only here.",
+      "search": "Search by email",
+      "water-user-id": "Water user ID",
+      "empty": "No region administrator accounts yet"
+    },
     "region-viewer": {
       "title": "Region staff",
       "subtitle": "Read-only accounts of this region. They can browse devices, assets, dashboards and alarms but cannot modify anything.",

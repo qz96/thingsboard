@@ -73,6 +73,8 @@ export enum MenuId {
   android_apps = 'android_apps',
   android_app_displays = 'android_app_displays',
   platform_devices = 'platform_devices',
+  region_users = 'region_users',
+  region_admins = 'region_admins',
   region_viewers = 'region_viewers',
   settings = 'settings',
   general = 'general',
@@ -364,13 +366,31 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.region_users,
+    {
+      id: MenuId.region_users,
+      name: 'region-user.title',
+      type: 'toggle',
+      path: '/region-users/admins',
+      icon: 'supervisor_account'
+    }
+  ],
+  [
+    MenuId.region_admins,
+    {
+      id: MenuId.region_admins,
+      name: 'region-admin.title',
+      type: 'link',
+      path: '/region-users/admins'
+    }
+  ],
+  [
     MenuId.region_viewers,
     {
       id: MenuId.region_viewers,
       name: 'region-viewer.title',
       type: 'link',
-      path: '/region-viewers',
-      icon: 'supervisor_account'
+      path: '/region-viewers'
     }
   ],
   [
@@ -870,8 +890,13 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
           {id: MenuId.asset_profiles}
         ]
       },
-      {id: MenuId.customers},
-      {id: MenuId.region_viewers},
+      {
+        id: MenuId.region_users,
+        pages: [
+          {id: MenuId.region_admins},
+          {id: MenuId.region_viewers}
+        ]
+      },
       {id: MenuId.rule_chains},
       {
         id: MenuId.edge_management,

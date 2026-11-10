@@ -19,8 +19,20 @@ import { RouterModule, Routes } from '@angular/router';
 import { Authority } from '@shared/models/authority.enum';
 import { MenuId } from '@core/services/menu.models';
 import { RegionViewersComponent } from '@home/pages/regionviewer/region-viewers.component';
+import { RegionAdminsComponent } from '@home/pages/regionviewer/region-admins.component';
 
 const routes: Routes = [
+  {
+    path: 'region-users/admins',
+    component: RegionAdminsComponent,
+    data: {
+      breadcrumb: {
+        menuId: MenuId.region_admins
+      },
+      auth: [Authority.TENANT_ADMIN],
+      title: 'region-admin.title'
+    }
+  },
   {
     path: 'region-viewers',
     component: RegionViewersComponent,

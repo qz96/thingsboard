@@ -337,8 +337,9 @@ public class UserController extends BaseController {
     }
 
     @ApiOperation(value = "Get Tenant Users (getTenantAdmins)",
-            notes = "Returns a page of users owned by tenant. " + PAGE_DATA_PARAMETERS + SYSTEM_AUTHORITY_PARAGRAPH)
-    @PreAuthorize("hasAuthority('SYS_ADMIN')")
+            notes = "Returns a page of users owned by tenant (TENANT_ADMIN accounts). " +
+                    "SYS_ADMIN may query any tenant, TENANT_ADMIN only its own tenant. " + PAGE_DATA_PARAMETERS)
+    @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN')")
     @RequestMapping(value = "/tenant/{tenantId}/users", params = {"pageSize", "page"}, method = RequestMethod.GET)
     @ResponseBody
     public PageData<User> getTenantAdmins(
@@ -356,6 +357,10 @@ public class UserController extends BaseController {
             @RequestParam(required = false) String sortOrder) throws ThingsboardException {
         checkParameter("tenantId", strTenantId);
         TenantId tenantId = TenantId.fromUUID(toUUID(strTenantId));
+        // 区域管理员只能查看本区域（租户）的管理员列表，系统管理员可查任意区域
+        if (!Authority.SYS_ADMIN.equals(getCurrentUser().getAuthority())) {
+            checkTenantId(tenantId, Operation.READ);
+        }
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         return checkNotNull(userService.findTenantAdmins(tenantId, pageLink));
     }

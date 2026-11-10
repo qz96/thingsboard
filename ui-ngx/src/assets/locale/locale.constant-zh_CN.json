@@ -4598,8 +4598,18 @@
         "retracted": "已下架"
       }
     },
+    "region-user": {
+      "title": "区域账号"
+    },
+    "region-admin": {
+      "title": "区域管理员",
+      "subtitle": "本区域的区域管理员账号：由排水平台赋权并同步，此处仅可查看，不能新增或删除。",
+      "search": "按邮箱搜索",
+      "water-user-id": "水务用户ID",
+      "empty": "暂无区域管理员账号"
+    },
     "region-viewer": {
-      "title": "区域人员",
+      "title": "区域普通人员",
       "subtitle": "本区域的只读账号：可查看设备、资产、仪表板与告警，不能做任何修改。",
       "add": "新增区域人员",
       "search": "按邮箱搜索",
