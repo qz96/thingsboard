@@ -42,7 +42,7 @@
           "padding": "16px",
           "settings": {
             "useMarkdownTextFunction": false,
-            "markdownTextPattern": "<div class=\"tb-card-content\">\n    <div class=\"flex flex-row items-start justify-between lt-md:flex-col lt-md:gap-3\">\n        <div class=\"tb-home-widget-title\">{{ 'widgets.activity.title' | translate }}</div>\n        <tb-toggle-header #activityStates value=\"devices\" name=\"activityStates\">\n     <tb-toggle-option value=\"devices\">{{ 'device.devices' | translate }}</tb-toggle-option>\n        <tb-toggle-option value=\"transportMessages\">{{ 'widgets.transport-messages.title' | translate }}</tb-toggle-option>\n        </tb-toggle-header>\n    </div>\n    <ng-container [ngSwitch]=\"activityStates.value\">\n        <ng-template [ngSwitchCase]=\"'devices'\">\n            <tb-dashboard-state class=\"flex-1\" stateId=\"devices_activity\" [ctx]=\"ctx\"></tb-dashboard-state>\n        </ng-template>\n        <ng-template [ngSwitchCase]=\"'transportMessages'\">\n            <tb-dashboard-state class=\"flex-1\" stateId=\"transport_messages\" [ctx]=\"ctx\"></tb-dashboard-state>\n        </ng-template>\n    </ng-container>\n</div>",
+            "markdownTextPattern": "<div class=\"tb-card-content\">\n    <div class=\"flex flex-row items-start justify-between lt-md:flex-col lt-md:gap-3\">\n        <div class=\"tb-home-widget-title\">{{ 'widgets.activity.title' | translate }}</div>\n        <tb-toggle-header #activityStates value=\"transportMessages\" name=\"activityStates\">\n        <tb-toggle-option value=\"transportMessages\">{{ 'widgets.transport-messages.title' | translate }}</tb-toggle-option>\n        <tb-toggle-option value=\"devices\">{{ 'device.devices' | translate }}</tb-toggle-option>\n        <tb-toggle-option value=\"dataPoints\">数据点</tb-toggle-option>\n        </tb-toggle-header>\n    </div>\n    <ng-container [ngSwitch]=\"activityStates.value\">\n        <ng-template [ngSwitchCase]=\"'devices'\">\n            <tb-dashboard-state class=\"flex-1\" stateId=\"devices_activity\" [ctx]=\"ctx\"></tb-dashboard-state>\n        </ng-template>\n        <ng-template [ngSwitchCase]=\"'transportMessages'\">\n            <tb-dashboard-state class=\"flex-1\" stateId=\"transport_messages\" [ctx]=\"ctx\"></tb-dashboard-state>\n        </ng-template>\n        <ng-template [ngSwitchCase]=\"'dataPoints'\">\n            <tb-dashboard-state class=\"flex-1\" stateId=\"data_points\" [ctx]=\"ctx\"></tb-dashboard-state>\n        </ng-template>\n    </ng-container>\n</div>",
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n}\n"
           },
@@ -68,38 +68,6 @@
         "col": 0,
         "id": "d70cc256-4c7b-ee06-9905-b8c5e546605f",
         "typeFullFqn": "system.cards.markdown_card"
-      },
-      "867f82cf-ecf2-2d5c-35cb-08c6f2edc3a4": {
-        "type": "static",
-        "sizeX": 7.5,
-        "sizeY": 3,
-        "config": {
-          "datasources": [],
-          "timewindow": {
-            "realtime": {
-              "timewindowMs": 60000
-            }
-          },
-          "showTitle": false,
-          "backgroundColor": "rgb(255, 255, 255)",
-          "color": "rgba(0, 0, 0, 0.87)",
-          "padding": "16px",
-          "settings": {
-            "columns": 2
-          },
-          "title": "Documentation",
-          "dropShadow": false,
-          "enableFullscreen": false,
-          "widgetStyle": {},
-          "widgetCss": "",
-          "pageSize": 1024,
-          "noDataDisplayMessage": "",
-          "showLegend": false
-        },
-        "row": 0,
-        "col": 0,
-        "id": "867f82cf-ecf2-2d5c-35cb-08c6f2edc3a4",
-        "typeFullFqn": "system.home_page_widgets.documentation_links"
       },
       "ebbd0a6e-8a47-e770-5086-7f4974250f2d": {
         "type": "static",
@@ -136,7 +104,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "16px",
           "settings": {
-            "columns": 2
+            "columns": 1
           },
           "title": "Quick links",
           "dropShadow": false,
@@ -783,6 +751,197 @@
         "col": 0,
         "id": "bf7f6efa-7614-3bc0-c4d0-6665d67510a8"
       },
+      "f1e2d3c4-b5a6-4788-9900-aabbccddeeff": {
+        "typeFullFqn": "system.time_series_chart",
+        "type": "timeseries",
+        "sizeX": 24,
+        "sizeY": 11,
+        "config": {
+          "datasources": [
+            {
+              "type": "entity",
+              "name": "",
+              "entityAliasId": "d9229b29-3f46-de8d-7fe8-eb0c43c75079",
+              "dataKeys": [
+                {
+                  "name": "transportDataPointsCountHourly",
+                  "type": "timeseries",
+                  "label": "数据点",
+                  "color": "#305680",
+                  "settings": {
+                    "showInLegend": true,
+                    "dataHiddenByDefault": false,
+                    "type": "bar",
+                    "lineSettings": {
+                      "showLine": true,
+                      "step": false,
+                      "stepType": "start",
+                      "smooth": false,
+                      "lineType": "solid",
+                      "lineWidth": 2,
+                      "showPoints": false,
+                      "showPointLabel": false,
+                      "pointLabelPosition": "top",
+                      "pointShape": "emptyCircle",
+                      "pointSize": 4,
+                      "fillAreaSettings": {
+                        "type": "none",
+                        "opacity": 0.4,
+                        "gradient": {
+                          "start": 100,
+                          "end": 0
+                        }
+                      }
+                    },
+                    "barSettings": {
+                      "showBorder": false,
+                      "borderWidth": 2,
+                      "borderRadius": 0,
+                      "showLabel": false,
+                      "labelPosition": "top",
+                      "backgroundSettings": {
+                        "type": "none",
+                        "opacity": 0.4,
+                        "gradient": {
+                          "start": 100,
+                          "end": 0
+                        }
+                      }
+                    }
+                  },
+                  "_hash": 0.5132718309256412,
+                  "decimals": 0
+                }
+              ],
+              "alarmFilterConfig": {
+                "statusList": [
+                  "ACTIVE"
+                ]
+              },
+              "latestDataKeys": []
+            }
+          ],
+          "timewindow": {
+            "hideInterval": false,
+            "hideLastInterval": false,
+            "hideQuickInterval": false,
+            "hideAggregation": true,
+            "hideAggInterval": false,
+            "hideTimezone": false,
+            "selectedTab": 1,
+            "history": {
+              "historyType": 0,
+              "timewindowMs": 2592000000,
+              "interval": 86400000,
+              "fixedTimewindow": {
+                "startTimeMs": 1709807941444,
+                "endTimeMs": 1709894341444
+              },
+              "quickInterval": "CURRENT_DAY"
+            },
+            "aggregation": {
+              "type": "SUM",
+              "limit": 25000
+            },
+            "timezone": null
+          },
+          "showTitle": false,
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgba(0, 0, 0, 0.87)",
+          "padding": "0px",
+          "settings": {
+            "yAxes": {
+              "default": {
+                "units": null,
+                "decimals": 0,
+                "show": true,
+                "label": "",
+                "position": "left",
+                "showTickLabels": true,
+                "showTicks": false,
+                "showLine": false,
+                "showSplitLines": false,
+                "id": "default",
+                "order": 0,
+                "min": 0,
+                "max": null
+              }
+            },
+            "thresholds": [],
+            "dataZoom": false,
+            "stack": false,
+            "xAxis": {
+              "show": true,
+              "label": "",
+              "position": "bottom",
+              "showTickLabels": true,
+              "showTicks": false,
+              "showLine": false,
+              "showSplitLines": false
+            },
+            "showLegend": false,
+            "showTooltip": true,
+            "tooltipTrigger": "axis",
+            "animation": {
+              "animation": true,
+              "animationThreshold": 2000,
+              "animationDuration": 300,
+              "animationEasing": "cubicOut",
+              "animationDelay": 0,
+              "animationDurationUpdate": 300,
+              "animationEasingUpdate": "cubicOut",
+              "animationDelayUpdate": 0
+            },
+            "background": {
+              "type": "color",
+              "color": "#fff",
+              "overlay": {
+                "enabled": false,
+                "color": "rgba(255,255,255,0.72)",
+                "blur": 3
+              }
+            },
+            "padding": "0"
+          },
+          "title": "Data points chart",
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "titleStyle": null,
+          "configMode": "basic",
+          "actions": {},
+          "showTitleIcon": false,
+          "useDashboardTimewindow": false,
+          "displayTimewindow": true,
+          "widgetStyle": {},
+          "widgetCss": ".tb-widget-container > .tb-widget {\n    border: none !important;\n    border-radius: 0 !important;\n    box-shadow: none !important;\n}\n\n.tb-time-series-chart-panel div.tb-widget-title {\n    padding-top: 5px;\n    padding-left: 5px;\n}",
+          "pageSize": 1024,
+          "units": "",
+          "decimals": null,
+          "noDataDisplayMessage": "",
+          "timewindowStyle": {
+            "showIcon": true,
+            "iconSize": "24px",
+            "icon": "query_builder",
+            "iconPosition": "left",
+            "font": {
+              "size": 14,
+              "sizeUnit": "px",
+              "family": "Roboto",
+              "weight": "400",
+              "style": "normal",
+              "lineHeight": "16px"
+            },
+            "color": "rgba(0, 0, 0, 0.54)",
+            "displayTypePrefix": true
+          },
+          "margin": "0px",
+          "borderRadius": "0px",
+          "iconSize": "0px"
+        },
+        "row": 0,
+        "col": 0,
+        "id": "f1e2d3c4-b5a6-4788-9900-aabbccddeeff"
+      },
       "8e71a398-caf5-540d-cec5-6e5dc264343e": {
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
@@ -1185,33 +1344,26 @@
           "main": {
             "widgets": {
               "d70cc256-4c7b-ee06-9905-b8c5e546605f": {
-                "sizeX": 42,
+                "sizeX": 120,
                 "sizeY": 29,
-                "row": 13,
-                "col": 43,
+                "row": 42,
+                "col": 0,
                 "mobileOrder": 4,
                 "mobileHeight": 10
               },
-              "867f82cf-ecf2-2d5c-35cb-08c6f2edc3a4": {
-                "sizeX": 29,
-                "sizeY": 16,
-                "row": 42,
-                "col": 28,
-                "mobileHide": true
-              },
               "ebbd0a6e-8a47-e770-5086-7f4974250f2d": {
                 "sizeX": 28,
-                "sizeY": 16,
-                "row": 42,
-                "col": 57,
+                "sizeY": 29,
+                "row": 13,
+                "col": 43,
                 "mobileOrder": 3,
                 "mobileHeight": 10
               },
               "9e3ef045-d8bc-1640-a3f4-2dd10b19d50e": {
-                "sizeX": 28,
-                "sizeY": 16,
-                "row": 42,
-                "col": 0,
+                "sizeX": 14,
+                "sizeY": 29,
+                "row": 13,
+                "col": 71,
                 "mobileHide": true
               },
               "6d6e2b1d-6ce7-4678-3745-c6b0897b2674": {
@@ -1240,7 +1392,7 @@
               },
               "35bda856-2495-4f72-e35e-925bac8b8da7": {
                 "sizeX": 35,
-                "sizeY": 58,
+                "sizeY": 42,
                 "row": 0,
                 "col": 85,
                 "mobileHide": false,
@@ -1248,7 +1400,7 @@
               }
             },
             "gridSettings": {
-              "backgroundColor": "#eeeeee",
+              "backgroundColor": "#f5f7fa",
               "columns": 120,
               "margin": 12,
               "backgroundSizeMode": "100%",
@@ -1268,6 +1420,33 @@
           "main": {
             "widgets": {
               "bf7f6efa-7614-3bc0-c4d0-6665d67510a8": {
+                "sizeX": 24,
+                "sizeY": 11,
+                "row": 0,
+                "col": 0
+              }
+            },
+            "gridSettings": {
+              "backgroundColor": "#ffffff",
+              "columns": 24,
+              "margin": 0,
+              "backgroundSizeMode": "100%",
+              "autoFillHeight": true,
+              "backgroundImageUrl": null,
+              "mobileAutoFillHeight": true,
+              "mobileRowHeight": 70,
+              "outerMargin": true
+            }
+          }
+        }
+      },
+      "data_points": {
+        "name": "Data points",
+        "root": false,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "f1e2d3c4-b5a6-4788-9900-aabbccddeeff": {
                 "sizeX": 24,
                 "sizeY": 11,
                 "row": 0,
