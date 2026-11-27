@@ -44,7 +44,7 @@ import org.thingsboard.server.common.data.platform.RegionDeviceInfo;
 import org.thingsboard.server.common.data.platform.RegionOverview;
 import org.thingsboard.server.common.data.platform.RegionSummary;
 import org.thingsboard.server.config.annotations.ApiOperation;
-import org.thingsboard.server.dao.exception.DataValidationException;
+import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.dao.platform.PlatformRegionStatsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.device.TbDeviceService;

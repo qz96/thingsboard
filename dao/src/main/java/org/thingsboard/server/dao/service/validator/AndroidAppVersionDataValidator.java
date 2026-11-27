@@ -23,7 +23,7 @@ import org.thingsboard.server.common.data.androidapp.AndroidAppVersionStatus;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.dao.androidapp.AndroidAppDao;
 import org.thingsboard.server.dao.androidapp.AndroidAppVersionDao;
-import org.thingsboard.server.dao.exception.DataValidationException;
+import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.dao.service.DataValidator;
 import org.thingsboard.server.dao.service.Validator;
 

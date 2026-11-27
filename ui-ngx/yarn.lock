@@ -5615,12 +5615,10 @@ eastasianwidth@^0.2.0:
   resolved "https://registry.yarnpkg.com/eastasianwidth/-/eastasianwidth-0.2.0.tgz#696ce2ec0aa0e6ea93a397ffcf24aa7840c827cb"
   integrity sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==
 
-"echarts@https://github.com/thingsboard/echarts/archive/5.5.2-TB.tar.gz":
-  version "5.5.2-TB"
-  resolved "https://github.com/thingsboard/echarts/archive/5.5.2-TB.tar.gz#779494c24fb5448ecaf79315bf609bb52b431df9"
+"echarts@file:vendor/echarts":
+  version "5.5.1-TB"
   dependencies:
     tslib "2.3.0"
-    zrender "https://github.com/thingsboard/zrender/archive/5.5.0-TB.tar.gz"
 
 editorconfig@^1.0.4:
   version "1.0.4"
@@ -6364,13 +6362,11 @@ flatted@^3.2.9:
   resolved "https://registry.yarnpkg.com/flatted/-/flatted-3.4.2.tgz#f5c23c107f0f37de8dbdf24f13722b3b98d52726"
   integrity sha512-PjDse7RzhcPkIJwy5t7KPWQSZ9cAbzQXcafsetQoD7sOJRQlGikNbx7yZp2OotDnJyrDcbyRq3Ttb18iYOqkxA==
 
-"flot.curvedlines@https://github.com/MichaelZinsmaier/CurvedLines.git#master":
+"flot.curvedlines@file:vendor/flot.curvedlines":
   version "1.1.1"
-  resolved "https://github.com/MichaelZinsmaier/CurvedLines.git#22ed1fc2a6ccafc816c2d07b36027cc123825c4b"
 
-"flot@https://github.com/thingsboard/flot.git#0.9-work":
+"flot@file:vendor/flot":
   version "0.9.0-alpha"
-  resolved "https://github.com/thingsboard/flot.git#c2734540477d8b261d04ee18d4d38af3b0ecb81b"
 
 follow-redirects@^1.0.0:
   version "1.16.0"
@@ -11216,8 +11212,7 @@ zone.js@~0.15.1:
   resolved "https://registry.yarnpkg.com/zone.js/-/zone.js-0.15.1.tgz#1e109adb75f80e9e004ee8e0d4a0a52e0a336481"
   integrity sha512-XE96n56IQpJM7NAoXswY3XRLcWFW83xe0BiAOeMD7K5k5xecOeul3Qcpx6GqEeeHNkW5DWL5zOyTbEfB4eti8w==
 
-"zrender@https://github.com/thingsboard/zrender/archive/5.5.0-TB.tar.gz":
+"zrender@file:vendor/zrender":
   version "5.5.0-TB"
-  resolved "https://github.com/thingsboard/zrender/archive/5.5.0-TB.tar.gz#9605f08284436a9be86085e27f1c01b29a9923bf"
   dependencies:
     tslib "2.3.0"
