@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import {
   DataLayerColorSettings,
   loadImageWithAspect,
@@ -37,10 +23,12 @@ import { isDefinedAndNotNull, objectHashCode, parseTbFunction, safeExecuteTbFunc
 import { CompiledTbFunction } from '@shared/models/js-function.models';
 import { ImagePipe } from '@shared/pipe/image.pipe';
 
-export type ShapePatternStorage = {[id: string]: {
-  pattern: L.TB.Pattern;
-  refCount: number;
-}};
+export type ShapePatternStorage = {
+  [id: string]: {
+    pattern: L.TB.Pattern;
+    refCount: number;
+  }
+};
 
 interface ShapePatternInfo {
   type: ShapeFillType;
@@ -309,6 +297,23 @@ export abstract class TbShapesDataLayer<S extends ShapeDataLayerSettings, L exte
   protected constructor(protected map: TbMap<any>,
                         inputSettings: S) {
     super(map, inputSettings);
+  }
+
+  public getStrokeStyle(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[], fillPatternId: string): Observable<ShapeStyleInfo> {
+    return this.shapePatternProcessor.processPattern(data, dsData, fillPatternId).pipe(
+      map((patternWithId) => {
+        const stroke = this.strokeColorProcessor.processColor(data, dsData);
+        const style: L.PathOptions = {
+          color: stroke,
+          weight: this.settings.strokeWeight,
+          opacity: 1
+        };
+        return {
+          patternId: patternWithId.patternId,
+          style
+        }
+      })
+    );
   }
 
   public getShapeStyle(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[], fillPatternId: string): Observable<ShapeStyleInfo> {

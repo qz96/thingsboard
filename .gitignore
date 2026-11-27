@@ -48,3 +48,5 @@ ui-ngx/vendor/
 
 # local documentation (design docs, integration docs, verification material) - kept locally only
 docs/
+.claude
+.planning

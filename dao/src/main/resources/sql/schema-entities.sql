@@ -1,17 +1,6 @@
 --
--- Copyright © 2016-2025 The Thingsboard Authors
---
--- Licensed under the Apache License, Version 2.0 (the "License");
--- you may not use this file except in compliance with the License.
--- You may obtain a copy of the License at
---
---     http://www.apache.org/licenses/LICENSE-2.0
---
--- Unless required by applicable law or agreed to in writing, software
--- distributed under the License is distributed on an "AS IS" BASIS,
--- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
--- See the License for the specific language governing permissions and
--- limitations under the License.
+-- SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+-- SPDX-License-Identifier: Apache-2.0
 --
 
 CREATE TABLE IF NOT EXISTS tb_schema_settings
@@ -720,6 +709,18 @@ CREATE TABLE IF NOT EXISTS api_usage_state (
     CONSTRAINT api_usage_state_unq_key UNIQUE (tenant_id, entity_id)
 );
 
+CREATE TABLE IF NOT EXISTS api_key (
+    id uuid NOT NULL CONSTRAINT api_key_pkey PRIMARY KEY,
+    created_time bigint NOT NULL,
+    tenant_id uuid,
+    user_id uuid,
+    value varchar(512),
+    enabled boolean NOT NULL DEFAULT TRUE,
+    expiration_time bigint DEFAULT 0,
+    description varchar(255),
+    CONSTRAINT api_key_value_unq_key UNIQUE (value)
+);
+
 CREATE TABLE IF NOT EXISTS resource (
     id uuid NOT NULL CONSTRAINT resource_pkey PRIMARY KEY,
     created_time bigint NOT NULL,
@@ -934,17 +935,8 @@ CREATE TABLE IF NOT EXISTS calculated_field (
     configuration varchar(1000000),
     version BIGINT DEFAULT 1,
     debug_settings varchar(1024),
-    CONSTRAINT calculated_field_unq_key UNIQUE (entity_id, name)
-);
-
-CREATE TABLE IF NOT EXISTS calculated_field_link (
-    id uuid NOT NULL CONSTRAINT calculated_field_link_pkey PRIMARY KEY,
-    created_time bigint NOT NULL,
-    tenant_id uuid NOT NULL,
-    entity_type VARCHAR(32),
-    entity_id uuid NOT NULL,
-    calculated_field_id uuid NOT NULL,
-    CONSTRAINT fk_calculated_field_id FOREIGN KEY (calculated_field_id) REFERENCES calculated_field(id) ON DELETE CASCADE
+    additional_info varchar,
+    CONSTRAINT calculated_field_unq_key UNIQUE (entity_id, type, name)
 );
 
 CREATE TABLE IF NOT EXISTS cf_debug_event (
@@ -988,54 +980,20 @@ CREATE TABLE IF NOT EXISTS ai_model (
     CONSTRAINT ai_model_external_id_unq_key UNIQUE (tenant_id, external_id)
 );
 
--- RBAC: 菜单与角色配置化
---
-
-CREATE TABLE IF NOT EXISTS tb_menu (
-    id            uuid NOT NULL CONSTRAINT tb_menu_pkey PRIMARY KEY,
-    created_time  bigint NOT NULL,
-    updated_time  bigint,
-    menu_id       varchar(64) NOT NULL,     -- 与前端 MenuId 枚举对应，如 'devices'
-    parent_id     uuid,                     -- 父级菜单 id，NULL 为顶级
-    name          varchar(255) NOT NULL,    -- 显示名（i18n key）
-    path          varchar(255),             -- 路由路径
-    icon          varchar(64),
-    menu_type     int NOT NULL DEFAULT 2,   -- 菜单类型：1=目录(toggle) 2=页面(link)
-    sort_order    int NOT NULL DEFAULT 0,   -- 排序号，小的在前
-    status        int NOT NULL DEFAULT 1,   -- 状态：1=启用 0=停用 -1=已删除(逻辑删除)
-    CONSTRAINT uq_tb_menu_menu_id UNIQUE (menu_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_role (
-    id             uuid NOT NULL CONSTRAINT tb_role_pkey PRIMARY KEY,
-    created_time   bigint NOT NULL,
-    updated_time   bigint,
-    tenant_id      uuid,                    -- NULL = 系统预置角色（全租户共享）
-    name           varchar(255) NOT NULL,
-    description    varchar(1024),
-    role_type      int NOT NULL DEFAULT 0,  -- 角色类型：0=自定义 1=系统预置(权限矩阵由种子数据搬迁而来)
-    base_authority varchar(32) NOT NULL,    -- 角色归属基础身份：SYS_ADMIN/TENANT_ADMIN/CUSTOMER_USER/TENANT_VIEWER
-    status         int NOT NULL DEFAULT 1,  -- 状态：1=启用 0=停用 -1=已删除(逻辑删除)
-    CONSTRAINT fk_tb_role_tenant FOREIGN KEY (tenant_id) REFERENCES tenant(id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_tb_role_tenant_id ON tb_role(tenant_id);
-
-CREATE TABLE IF NOT EXISTS tb_role_menu (
-    role_id uuid NOT NULL,
-    menu_id uuid NOT NULL,
-    CONSTRAINT tb_role_menu_pkey PRIMARY KEY (role_id, menu_id)
-);
-
-CREATE TABLE IF NOT EXISTS tb_role_permission (
-    role_id   uuid NOT NULL,
-    resource  varchar(64) NOT NULL,         -- 对应 Resource 枚举名，如 'DEVICE'
-    operation varchar(64) NOT NULL,         -- 对应 Operation 枚举名，如 'READ'
-    CONSTRAINT tb_role_permission_pkey PRIMARY KEY (role_id, resource, operation)
-);
-
 CREATE TABLE IF NOT EXISTS tb_user_role (
     user_id uuid NOT NULL,
     role_id uuid NOT NULL,
     CONSTRAINT tb_user_role_pkey PRIMARY KEY (user_id, role_id)
+);
+
+CREATE TABLE IF NOT EXISTS iot_hub_installed_item (
+    id              UUID          NOT NULL PRIMARY KEY,
+    created_time    BIGINT        NOT NULL,
+    tenant_id       UUID          NOT NULL,
+    item_id         UUID          NOT NULL,
+    item_version_id UUID          NOT NULL,
+    item_name       VARCHAR       NOT NULL,
+    item_type       VARCHAR       NOT NULL,
+    version         VARCHAR       NOT NULL,
+    descriptor      JSONB         NOT NULL
 );

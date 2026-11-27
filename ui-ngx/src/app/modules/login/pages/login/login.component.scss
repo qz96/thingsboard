@@ -1,18 +1,7 @@
-/**
- * Copyright © 2016-2025 The Thingsboard Authors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
+@import '../../../../../scss/constants';
+@import '../../../../../theme';
 
 :host {
   display: flex;
@@ -156,115 +145,64 @@
   }
 }
 
+// 上游 4.3 登录页新增区块样式（OAuth2 / 忘记密码 / 分隔线），适配右侧卡片
 .tb-login-card-right {
-  flex: 1;
-  padding: 40px 36px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.tb-login-form {
-  width: 100%;
-}
-
-.tb-login-form-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.tb-login-field {
-  width: 100%;
-
-  ::ng-deep {
-    .mat-mdc-form-field-flex {
-      align-items: center;
+  .tb-login-form {
+    .forgot-password {
+      --mat-button-text-horizontal-padding: 0;
+      --mat-button-text-container-height: 20px;
     }
 
-    .mat-mdc-text-field-wrapper {
-      background-color: white;
-    }
-
-    .mat-mdc-form-field-icon-prefix {
-      padding-right: 12px;
-      color: rgba(0, 0, 0, 0.54);
-    }
-
-    .mdc-text-field--outlined {
-      --mdc-outlined-text-field-container-shape: 8px;
+    .tb-login-btn {
+      margin: 20px 0 16px;
     }
   }
-}
 
-.tb-login-actions {
-  padding-top: 8px;
-}
-
-.tb-login-btn {
-  width: 100%;
-  height: 48px;
-  font-size: 16px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #1976d2 0%, #42a5f5 100%);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
-  transition: all 0.3s ease;
-
-  &:hover:not([disabled]) {
-    background: linear-gradient(90deg, #1565c0 0%, #2196f3 100%);
-    box-shadow: 0 6px 16px rgba(25, 118, 210, 0.4);
-  }
-
-  &[disabled] {
-    background: #e0e0e0;
-    box-shadow: none;
-  }
-}
-
-.tb-login-footer {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-  text-align: center;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-@media screen and (max-width: 768px) {
-  .tb-login-logo {
-    font-size: 32px;
-    letter-spacing: 4px;
-  }
-
-  .tb-login-card {
-    flex-direction: column;
-    max-width: 400px;
-  }
-
-  .tb-login-card-left {
-    width: 100%;
-    padding: 24px 20px;
-    border-right: none;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  .container-divider {
+    display: flex;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 16px;
+
+    .mat-divider-horizontal {
+      --mat-divider-color: var(--mat-form-field-outlined-outline-color);
+    }
+
+    .text {
+      padding-right: 8px;
+      padding-left: 8px;
+      font-size: 16px;
+      line-height: 24px;
+    }
   }
 
-  .tb-login-icon-wrapper {
-    width: 72px;
-    height: 72px;
-  }
+  .oauth-container {
+    .title {
+      font-size: 20px;
+      line-height: 24px;
+      letter-spacing: .1px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
 
-  .tb-login-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 36px;
-  }
+    a.login-with-button {
+      color: rgba(black, 0.87);
+      background-color: #ffffff;
+    }
 
-  .tb-login-language-wrapper {
-    align-items: flex-end;
-  }
+    .login-button-container {
+      a.login-with-button {
+        max-width: 170px;
+        min-width: 60px;
+        flex-grow: 1;
+        flex-basis: 130px;
 
-  .tb-login-card-right {
-    padding: 24px 20px;
+        .tb-mat-20 {
+          margin-right: 12px;
+        }
+      }
+    }
   }
 }
