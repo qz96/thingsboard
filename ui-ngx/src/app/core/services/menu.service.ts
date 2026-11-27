@@ -19,10 +19,18 @@ import { select, Store } from '@ngrx/store';
 import { AppState } from '../core.state';
 import { getCurrentOpenedMenuSections, selectAuth, selectIsAuthenticated } from '../auth/auth.selectors';
 import { filter, map, take } from 'rxjs/operators';
-import { buildUserHome, buildUserMenu, HomeSection, MenuId, MenuSection } from '@core/services/menu.models';
+import {
+  buildUserHome,
+  buildUserMenu,
+  buildUserMenuFiltered,
+  HomeSection,
+  MenuId,
+  MenuSection
+} from '@core/services/menu.models';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { AuthState } from '@core/auth/auth.models';
 import { NavigationEnd, Router } from '@angular/router';
+import { RbacService } from '@core/http/rbac.service';
 
 @Injectable({
   providedIn: 'root'
@@ -38,7 +46,8 @@ export class MenuService {
   );
 
   constructor(private store: Store<AppState>,
-              private router: Router) {
+              private router: Router,
+              private rbacService: RbacService) {
     this.store.pipe(select(selectIsAuthenticated)).subscribe(
       (authenticated: boolean) => {
         if (authenticated) {
@@ -57,16 +66,31 @@ export class MenuService {
     this.store.pipe(select(selectAuth), take(1)).subscribe(
       (authState: AuthState) => {
         if (authState.authUser) {
-          this.currentMenuSections = buildUserMenu(authState);
-          this.updateOpenedMenuSections();
-          this.menuSections$.next(this.currentMenuSections);
-          const availableMenuSections = this.allMenuSections(this.currentMenuSections);
-          this.availableMenuSections$.next(availableMenuSections);
-          const homeSections = buildUserHome(authState, availableMenuSections);
-          this.homeSections$.next(homeSections);
+          // RBAC 配置化：优先消费后端下发的角色菜单并集；为空或失败时回落默认菜单
+          this.rbacService.getUserMenuInfo().subscribe({
+            next: (menus) => {
+              // RBAC 配置化：menuId -> sortOrder（仅启用菜单），同时用于过滤与排序
+              const sortMap = new Map<string, number>((menus || [])
+                .filter(menu => menu.status === 1).map(menu => [menu.menuId, menu.sortOrder]));
+              const sections = sortMap.size ?
+                buildUserMenuFiltered(authState, sortMap) : buildUserMenu(authState);
+              this.publishUserMenu(authState, sections);
+            },
+            error: () => this.publishUserMenu(authState, buildUserMenu(authState))
+          });
         }
       }
     );
+  }
+
+  private publishUserMenu(authState: AuthState, sections: Array<MenuSection>) {
+    this.currentMenuSections = sections;
+    this.updateOpenedMenuSections();
+    this.menuSections$.next(this.currentMenuSections);
+    const availableMenuSections = this.allMenuSections(this.currentMenuSections);
+    this.availableMenuSections$.next(availableMenuSections);
+    const homeSections = buildUserHome(authState, availableMenuSections);
+    this.homeSections$.next(homeSections);
   }
 
   private updateOpenedMenuSections() {

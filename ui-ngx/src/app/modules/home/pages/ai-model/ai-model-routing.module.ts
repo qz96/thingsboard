@@ -29,6 +29,7 @@ export const aiModelRoutes: Routes = [
     data: {
       auth: [Authority.TENANT_ADMIN],
       title: 'ai-models.ai-models',
+      hideTabs: true,
       breadcrumb: {
         menuId: MenuId.ai_models
       }

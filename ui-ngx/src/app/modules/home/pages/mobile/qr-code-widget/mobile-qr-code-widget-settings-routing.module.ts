@@ -31,6 +31,7 @@ export const qrCodeWidgetRoutes: Routes = [
     data: {
       auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
       title: 'mobile.qr-code-widget',
+      hideTabs: true,
       breadcrumb: {
         menuId: MenuId.mobile_qr_code_widget
       }

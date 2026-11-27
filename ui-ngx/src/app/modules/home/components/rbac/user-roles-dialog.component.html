@@ -1,0 +1,20 @@
+<div mat-dialog-title>
+  <span>{{ 'rbac.assign-user-roles-title' | translate }}</span>
+  <span class="rbac-user-email">{{ data.user.email }}</span>
+  <span class="rbac-user-authority">（{{ authorityLabel }}）</span>
+</div>
+<div mat-dialog-content>
+  <div *ngIf="loading" class="rbac-loading">{{ 'rbac.loading' | translate }}</div>
+  <div *ngIf="!loading && !roles.length" class="rbac-empty-hint">{{ 'rbac.no-roles-for-authority' | translate }}</div>
+  <div *ngIf="!loading && roles.length" class="rbac-role-list">
+    <div *ngFor="let role of roles" class="rbac-role-item">
+      <mat-checkbox [checked]="isRoleSelected(role)" (change)="toggleRole(role, $event.checked)"></mat-checkbox>
+      <span class="role-name">{{ role.name }}</span>
+      <span class="role-desc" *ngIf="role.description">{{ role.description }}</span>
+    </div>
+  </div>
+</div>
+<div mat-dialog-actions class="rbac-dialog-actions">
+  <button mat-button color="primary" type="button" (click)="cancel()" cdkFocusInitial>{{ 'action.cancel' | translate }}</button>
+  <button mat-raised-button color="primary" type="button" (click)="save()" [disabled]="loading">{{ 'action.save' | translate }}</button>
+</div>

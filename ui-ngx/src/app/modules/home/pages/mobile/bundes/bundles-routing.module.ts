@@ -28,6 +28,7 @@ export const bundlesRoutes: Routes = [
     data: {
       auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
       title: 'mobile.bundles',
+      hideTabs: true,
       breadcrumb: {
         menuId: MenuId.mobile_bundles
       }

@@ -24,6 +24,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.security.rbac.RbacService;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,19 +39,28 @@ public class DefaultAccessControlService implements AccessControlService {
 
     private final Map<Authority, Permissions> authorityPermissions = new HashMap<>();
 
+    private final RbacService rbacService;
+
     public DefaultAccessControlService(
             @Qualifier("sysAdminPermissions") Permissions sysAdminPermissions,
             @Qualifier("tenantAdminPermissions") Permissions tenantAdminPermissions,
             @Qualifier("customerUserPermissions") Permissions customerUserPermissions,
-            @Qualifier("tenantViewerPermissions") Permissions tenantViewerPermissions) {
+            @Qualifier("tenantViewerPermissions") Permissions tenantViewerPermissions,
+            RbacService rbacService) {
         authorityPermissions.put(Authority.SYS_ADMIN, sysAdminPermissions);
         authorityPermissions.put(Authority.TENANT_ADMIN, tenantAdminPermissions);
         authorityPermissions.put(Authority.CUSTOMER_USER, customerUserPermissions);
         authorityPermissions.put(Authority.TENANT_VIEWER, tenantViewerPermissions);
+        this.rbacService = rbacService;
     }
 
     @Override
     public void checkPermission(SecurityUser user, Resource resource, Operation operation) throws ThingsboardException {
+        // RBAC 角色门控：绑定了角色的用户以角色权限矩阵为准（只能在 Authority 基线内收缩）；
+        // 未绑定角色/SYS_ADMIN 时恒放行，由下方原 checker 判定（行为与改造前 100% 等价）
+        if (user.getAuthority() != Authority.SYS_ADMIN && !rbacService.isOperationGranted(user, resource, operation)) {
+            permissionDenied();
+        }
         PermissionChecker permissionChecker = getPermissionChecker(user.getAuthority(), resource);
         if (!permissionChecker.hasPermission(user, operation)) {
             permissionDenied();
@@ -61,6 +71,10 @@ public class DefaultAccessControlService implements AccessControlService {
     @SuppressWarnings("unchecked")
     public <I extends EntityId, T extends HasTenantId> void checkPermission(SecurityUser user, Resource resource,
                                                                                             Operation operation, I entityId, T entity) throws ThingsboardException {
+        // RBAC 角色门控（同上）；实体级数据隔离校验仍由下方原 checker 承担
+        if (user.getAuthority() != Authority.SYS_ADMIN && !rbacService.isOperationGranted(user, resource, operation)) {
+            permissionDenied();
+        }
         PermissionChecker permissionChecker = getPermissionChecker(user.getAuthority(), resource);
         if (!permissionChecker.hasPermission(user, operation, entityId, entity)) {
             permissionDenied();

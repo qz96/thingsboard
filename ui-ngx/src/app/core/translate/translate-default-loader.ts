@@ -27,6 +27,8 @@ export class TranslateDefaultLoader implements TranslateLoader {
   }
 
   getTranslation(lang: string): Observable<object> {
-    return this.http.get(`/assets/locale/locale.constant-${lang}.json`);
+    // locale JSON 无内容 hash，浏览器启发式缓存会长期命中旧文件导致新增 i18n key 不生效，
+    // 加时间戳 query 强制每次页面加载拉取最新语言包
+    return this.http.get(`/assets/locale/locale.constant-${lang}.json?v=${Date.now()}`);
   }
 }

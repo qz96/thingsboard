@@ -41,6 +41,7 @@ export const applicationsRoutes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'mobile.applications',
+          hideTabs: true,
         },
         resolve: {
           entitiesTableConfig: MobileAppTableConfigResolver

@@ -53,6 +53,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER, Authority.SYS_ADMIN],
           title: 'notification.inbox',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_inbox
           }
@@ -67,6 +68,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.sent',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_sent
           }
@@ -81,6 +83,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.templates',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_templates
           }
@@ -95,6 +98,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.recipients',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_recipients
           },
@@ -109,6 +113,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.rules',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_rules
           }

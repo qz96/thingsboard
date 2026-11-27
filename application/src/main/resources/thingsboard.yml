@@ -1320,7 +1320,9 @@ transport:
     dashboard:
       sync:
         # Enable/disable gateways dashboard sync with git repository
-        enabled: "${TB_GATEWAY_DASHBOARD_SYNC_ENABLED:true}"
+        # 自研 fork 默认关闭：网关仪表盘汉化（i18n 占位符版）由数据目录 resources/dashboards + SystemDashboardResourceSyncer 管理，
+        # 若开启官方 git 同步，会在 24h 内把汉化版覆盖回上游英文版
+        enabled: "${TB_GATEWAY_DASHBOARD_SYNC_ENABLED:false}"
         # URL of gateways dashboard repository
         repository_url: "${TB_GATEWAY_DASHBOARD_SYNC_REPOSITORY_URL:https://github.com/thingsboard/gateway-management-extensions-dist.git}"
         # Branch of gateways dashboard repository to work with

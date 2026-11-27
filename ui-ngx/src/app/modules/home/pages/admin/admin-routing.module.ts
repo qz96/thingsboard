@@ -250,6 +250,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN],
           title: 'admin.general-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.general
           }
@@ -262,6 +263,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN],
           title: 'admin.outgoing-mail-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.mail_server
           }
@@ -274,6 +276,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN, Authority.TENANT_ADMIN],
           title: 'admin.notifications-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_settings
           }
@@ -292,7 +295,8 @@ const routes: Routes = [
             component: EntitiesTableComponent,
             data: {
               auth: [Authority.SYS_ADMIN],
-              title: 'admin.queues'
+              title: 'admin.queues',
+              hideTabs: true
             },
             resolve: {
               entitiesTableConfig: QueuesTableConfigResolver
@@ -323,6 +327,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.home-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.home_settings
           }
@@ -335,6 +340,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.repository-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.repository_settings
           }
@@ -347,6 +353,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.auto-commit-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.auto_commit_settings
           }
@@ -359,6 +366,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.trendz-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.trendz_settings
           }
@@ -370,6 +378,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN],
           title: 'admin.rule-chain-sync',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.rule_chain_sync
           }

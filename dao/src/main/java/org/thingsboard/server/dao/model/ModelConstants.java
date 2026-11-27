@@ -818,6 +818,33 @@ public class ModelConstants {
         return "count(" + s + ")";
     }
 
+    /*
+     * RBAC: 菜单与角色配置化
+     */
+    public static final String TB_ROLE_TABLE_NAME = "tb_role";
+    public static final String TB_ROLE_NAME_PROPERTY = "name";
+    public static final String TB_ROLE_DESCRIPTION_PROPERTY = "description";
+    public static final String TB_ROLE_TYPE_PROPERTY = "role_type";
+    public static final String TB_ROLE_BASE_AUTHORITY_PROPERTY = "base_authority";
+    public static final String TB_ROLE_STATUS_PROPERTY = "status";
+    public static final String TB_MENU_TABLE_NAME = "tb_menu";
+    public static final String TB_MENU_MENU_ID_PROPERTY = "menu_id";
+    public static final String TB_MENU_PARENT_ID_PROPERTY = "parent_id";
+    public static final String TB_MENU_NAME_PROPERTY = "name";
+    public static final String TB_MENU_PATH_PROPERTY = "path";
+    public static final String TB_MENU_ICON_PROPERTY = "icon";
+    public static final String TB_MENU_TYPE_PROPERTY = "menu_type";
+    public static final String TB_MENU_SORT_ORDER_PROPERTY = "sort_order";
+    public static final String TB_MENU_STATUS_PROPERTY = "status";
+    public static final String TB_ROLE_PERMISSION_TABLE_NAME = "tb_role_permission";
+    public static final String TB_ROLE_PERMISSION_RESOURCE_PROPERTY = "resource";
+    public static final String TB_ROLE_PERMISSION_OPERATION_PROPERTY = "operation";
+    public static final String TB_USER_ROLE_TABLE_NAME = "tb_user_role";
+    public static final String TB_ROLE_MENU_TABLE_NAME = "tb_role_menu";
+    public static final String ROLE_ID_COLUMN = "role_id";
+    public static final String MENU_ID_COLUMN = "menu_id";
+    public static final String USER_ID_COLUMN = "user_id";
+
     public static String[] getFetchColumnNames(Aggregation aggregation) {
         switch (aggregation) {
             case NONE:

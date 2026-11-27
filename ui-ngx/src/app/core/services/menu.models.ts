@@ -113,7 +113,9 @@ export enum MenuId {
   api_usage = 'api_usage',
   trendz_settings = 'trendz_settings',
   ai_models = 'ai_models',
-  rule_chain_sync = 'rule_chain_sync'
+  rule_chain_sync = 'rule_chain_sync',
+  role_management = 'role_management',
+  menu_management = 'menu_management'
 }
 
 declare type MenuFilter = (authState: AuthState) => boolean;
@@ -234,7 +236,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     {
       id: MenuId.notifications_center,
       name: 'notification.notification-center',
-      type: 'link',
+      type: 'toggle',
       path: '/notification',
       icon: 'mdi:message-badge'
     }
@@ -309,7 +311,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     {
       id: MenuId.mobile_center,
       name: 'mobile.mobile-center',
-      type: 'link',
+      type: 'toggle',
       path: '/mobile-center',
       icon: 'smartphone'
     }
@@ -381,7 +383,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       id: MenuId.region_admins,
       name: 'region-admin.title',
       type: 'link',
-      path: '/region-users/admins'
+      path: '/region-users/admins',
+      icon: 'supervisor_account'
     }
   ],
   [
@@ -390,7 +393,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       id: MenuId.region_viewers,
       name: 'region-viewer.title',
       type: 'link',
-      path: '/region-viewers'
+      path: '/region-viewers',
+      icon: 'visibility'
     }
   ],
   [
@@ -408,7 +412,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     {
       id: MenuId.settings,
       name: 'admin.settings',
-      type: 'link',
+      type: 'toggle',
       path: '/settings',
       icon: 'settings'
     }
@@ -783,6 +787,26 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       path: '/settings/rule-chain-sync',
       icon: 'sync'
     }
+  ],
+  [
+    MenuId.role_management,
+    {
+      id: MenuId.role_management,
+      name: 'rbac.role-management',
+      type: 'link',
+      path: '/roles',
+      icon: 'admin_panel_settings'
+    }
+  ],
+  [
+    MenuId.menu_management,
+    {
+      id: MenuId.menu_management,
+      name: 'rbac.menu-management',
+      type: 'link',
+      path: '/menus',
+      icon: 'menu'
+    }
   ]
 ]);
 
@@ -863,7 +887,9 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
               {id: MenuId.domains},
               {id: MenuId.clients}
             ]
-          }
+          },
+          {id: MenuId.role_management},
+          {id: MenuId.menu_management}
         ]
       }
     ]
@@ -1109,6 +1135,29 @@ export const buildUserMenu = (authState: AuthState): Array<MenuSection> => {
   return (references || []).map(ref => referenceToMenuSection(authState, ref)).filter(section => !!section);
 };
 
+// RBAC 配置化：按后端下发的角色菜单过滤默认菜单并按 sortOrder 排序（空集合/接口失败时由调用方回落 buildUserMenu）
+// sortMap: menuId -> sortOrder（仅含启用状态的菜单）
+export const buildUserMenuFiltered = (authState: AuthState, sortMap: Map<string, number>): Array<MenuSection> => {
+  const references = sortMenuReferences(defaultUserMenuMap.get(authState.authUser.authority) || [], sortMap);
+  return references.map(ref => referenceToMenuSection(authState, ref)).filter(section => !!section);
+};
+
+const sortMenuReferences = (references: MenuReference[], sortMap: Map<string, number>): MenuReference[] => {
+  const result: MenuReference[] = [];
+  for (const ref of references) {
+    if (ref.pages?.length) {
+      const pages = sortMenuReferences(ref.pages, sortMap);
+      if (pages.length) {
+        result.push({id: ref.id, pages});
+      }
+    } else if (sortMap.has(ref.id)) {
+      result.push({id: ref.id});
+    }
+  }
+  // 未在 DB 中配置的菜单（sortOrder 缺失）保持原有相对顺序排在已配置菜单之后
+  return result.sort((a, b) => (sortMap.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (sortMap.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+};
+
 export const buildUserHome = (authState: AuthState, availableMenuSections: MenuSection[]): Array<HomeSection> => {
   const references = defaultHomeSectionMap.get(authState.authUser.authority);
   return (references || []).map(ref =>
@@ -1151,7 +1200,11 @@ const filterMenuReference = (authState: AuthState, reference: MenuReference): bo
 };
 
 const homeReferenceToHomeSection = (availableMenuSections: MenuSection[], reference: HomeSectionReference): HomeSection | undefined => {
-  const places = reference.places.map(id => availableMenuSections.find(m => m.id === id)).filter(p => !!p);
+  // places 按 availableMenuSections 顺序（即 DB sortOrder）排序，而非硬编码顺序
+  const places = reference.places
+    .map(id => availableMenuSections.find(m => m.id === id))
+    .filter(p => !!p)
+    .sort((a, b) => availableMenuSections.indexOf(a!) - availableMenuSections.indexOf(b!));
   if (places.length) {
     return {
       name: reference.name,

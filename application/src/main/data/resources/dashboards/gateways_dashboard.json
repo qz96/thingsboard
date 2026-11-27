@@ -1,5 +1,5 @@
 {
-  "title": "ThingsBoard IoT Gateways",
+  "title": "ThingsBoard IoT 网关",
   "image": "tb-image;/api/images/system/gateway-dashboard.png",
   "mobileHide": false,
   "mobileOrder": 6,
@@ -47,7 +47,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Gateway list",
+            "entitiesTitle": "{i18n:gateway.dashboard.title}",
             "enableSearch": true,
             "enableSelectColumnDisplay": false,
             "enableStickyHeader": true,
@@ -62,7 +62,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Gateway list",
+          "title": "{i18n:gateway.dashboard.title}",
           "dropShadow": true,
           "enableFullscreen": false,
           "titleStyle": {
@@ -82,7 +82,7 @@
                 {
                   "name": "createdTime",
                   "type": "entityField",
-                  "label": "Created time",
+                  "label": "{i18n:gateway.dashboard.created-time}",
                   "color": "#2196f3",
                   "settings": {
                     "columnWidth": "140px",
@@ -102,7 +102,7 @@
                 {
                   "name": "name",
                   "type": "entityField",
-                  "label": "Gateway name",
+                  "label": "{i18n:gateway.dashboard.gateway-name}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "20%",
@@ -122,13 +122,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#f44336",
                   "settings": {
                     "columnWidth": "20%",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "var newValue = value == 'true' ? \"Active\" : \"Inactive\";\r\nvar bgColor = value == 'true' ? 'rgba(25,128,56, .06)': 'rgba(203,37,48, .06)',\r\ncolor = value == 'true' ? 'rgb(25,128,56)': 'rgb(203,37,48)';\r\nreturn `<div style=\"text-align: center;\r\n    border-radius: 16px;\r\n    font-weight: 500;\r\n    color: ${color};\r\n    background: ${bgColor};\r\n    width: fit-content;\r\n    padding: 5px 15px;\">${newValue}</div>`",
+                    "cellContentFunction": "var newValue = value == 'true' ? \"在线\" : \"离线\";\r\nvar bgColor = value == 'true' ? 'rgba(25,128,56, .06)': 'rgba(203,37,48, .06)',\r\ncolor = value == 'true' ? 'rgb(25,128,56)': 'rgb(203,37,48)';\r\nreturn `<div style=\"text-align: center;\r\n    border-radius: 16px;\r\n    font-weight: 500;\r\n    color: ${color};\r\n    background: ${bgColor};\r\n    width: fit-content;\r\n    padding: 5px 15px;\">${newValue}</div>`",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -143,7 +143,7 @@
                 {
                   "name": "active_connectors",
                   "type": "attribute",
-                  "label": "Enabled Connectors",
+                  "label": "{i18n:gateway.dashboard.enabled-connectors}",
                   "color": "#3f51b5",
                   "settings": {
                     "columnWidth": "20%",
@@ -188,7 +188,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Launch command",
+                "name": "{i18n:gateway.dashboard.launch-command}",
                 "icon": "terminal",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -207,7 +207,7 @@
                 "id": "ae2e5995-505f-a241-5fb2-6cbaf08b1b55"
               },
               {
-                "name": "General configuration",
+                "name": "{i18n:gateway.dashboard.general-configuration}",
                 "icon": "settings",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -225,7 +225,7 @@
                 "id": "a54acd30-5c5f-d709-b892-5fc14f780e34"
               },
               {
-                "name": "Connectors",
+                "name": "{i18n:gateway.dashboard.connectors}",
                 "icon": "private_connectivity",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -239,7 +239,7 @@
                 "id": "e27eea56-c57c-0a45-eb1d-f48f19e5356b"
               },
               {
-                "name": "Delete gateway",
+                "name": "{i18n:gateway.dashboard.delete-gateway}",
                 "icon": "delete",
                 "useShowWidgetActionFunction": false,
                 "showWidgetActionFunction": "return true;",
@@ -252,7 +252,7 @@
             ],
             "rowClick": [
               {
-                "name": "Show geteway details",
+                "name": "{i18n:gateway.dashboard.show-details}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -268,7 +268,7 @@
             ],
             "headerButton": [
               {
-                "name": "Add Gateway",
+                "name": "{i18n:gateway.dashboard.add-gateway}",
                 "buttonType": "icon",
                 "icon": "add",
                 "buttonColor": "rgba(0, 0, 0, 0.87)",
@@ -354,7 +354,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "0px",
           "settings": {},
-          "title": "New Gateway configuration",
+          "title": "{i18n:gateway.dashboard.new-gateway-configuration}",
           "showTitleIcon": false,
           "titleTooltip": "",
           "dropShadow": true,
@@ -460,7 +460,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "0px",
           "settings": {},
-          "title": "New Gateway connector",
+          "title": "{i18n:gateway.dashboard.new-gateway-connector}",
           "showTitleIcon": false,
           "titleTooltip": "",
           "dropShadow": false,
@@ -497,7 +497,7 @@
                 {
                   "name": "name",
                   "type": "entityField",
-                  "label": "Name",
+                  "label": "{i18n:gateway.dashboard.name}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.1375998537558516
@@ -505,7 +505,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Type",
+                  "label": "{i18n:gateway.dashboard.type}",
                   "color": "#4caf50",
                   "settings": {},
                   "_hash": 0.9806146353493157
@@ -545,7 +545,7 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#e91e63",
                   "settings": {},
                   "_hash": 0.10301612696488416,
@@ -650,11 +650,11 @@
           "settings": {
             "useMarkdownTextFunction": true,
             "markdownTextPattern": "# Markdown/HTML card \\n - **Current entity**: **${entityName}**. \\n - **Current value**: **${Random}**.",
-            "markdownTextFunction": "var blockData = '';\nvar connectorsIndex = ctx.actionsApi.getActionDescriptors('elementClick').findIndex(action => action.name == \"Connectors\");\nvar logsIndex = ctx.actionsApi.getActionDescriptors('elementClick').findIndex(action => action.name == \"Logs\");\nfunction generateMatHeader(index) {\n    if (index !== undefined && index > -1) {\n         return `<mat-card-header class='tb-home-widget-link' (click)=\"ctx.actionsApi.handleWidgetAction($event, ctx.actionsApi.getActionDescriptors('elementClick')[${index}], ctx.datasources[0].entity.id)\">`\n    } else {\n       return \"<mat-card-header>\"\n    }\n}\nfunction createDataBlock(value, label, dividerStyle, mobile, index) {\n    blockData += `\n        <mat-card style=\"flex-grow: 1; width: ${mobile ? '100%' : 'auto'}; min-height: ${mobile ? 'auto' : '57px'}\" class=\"${dividerStyle}\">\n            <div class=\"divider\"></div>\n            <mat-divider vertical style=\"height:100%\"></mat-divider>\n            ${generateMatHeader(index)}\n                <mat-card-subtitle>${label}</mat-card-subtitle>\n            </mat-card-header>\n            <mat-card-content> ${ctx.sanitizer.sanitize(1, value)}</mat-card-content>\n        </mat-card>`;\n}\ncreateDataBlock(data[0].Status, \"Status\", data[0].Status === \"Active\" ? 'divider-green' : 'divider-red');\ncreateDataBlock(data[0].Name, \"Gateway Name\", '', ctx.isMobile);\nif (data[0].Version) {\n    createDataBlock(data[0].Version, \"Gateway Version\", '');\n}\ncreateDataBlock(data[0].Type, \"Gateway Type\", '');\ncreateDataBlock(\n    `<span style=\"color:rgb(25,128,56)\">${(data[1] ? data[1].count : 0)} </span>`\n    + \" | \" +\n    `<span style=\"color:rgb(203,37,48)\">${(data[2] ? data[2][\"count 2\"] : 0)} </span>`\n    , \"Devices <span class='tb-hint' style='padding-left: 0'>(Active | Inactive)</span>\", '');\ncreateDataBlock(\n    `<span style=\"color:rgb(25,128,56)\">${(data[0].active_connectors ? JSON.parse(data[0].active_connectors).length : 0)} </span>`\n    + \" | \" +\n    `<span style=\"color:rgb(203,37,48)\">${(data[0].inactive_connectors ? JSON.parse(data[0].inactive_connectors).length : 0)} </span>`\n    , \"Connectors <span class='tb-hint' style='padding-left: 0'>(Enabled | Disabled)</span>\", '', '', connectorsIndex);\ncreateDataBlock(data[0].ALL_ERRORS_COUNT || 0, \"Errors\", (data[0].ALL_ERRORS_COUNT || 0) === 0 ? 'divider-green' : 'divider-red', '', logsIndex);\nreturn `<div class=\"flex flex-row flex-wrap gap-2 cards-container\">${blockData}</div>`;",
+            "markdownTextFunction": "var blockData = '';\nvar connectorsIndex = ctx.actionsApi.getActionDescriptors('elementClick').findIndex(action => action.name == \"Connectors\");\nvar logsIndex = ctx.actionsApi.getActionDescriptors('elementClick').findIndex(action => action.name == \"Logs\");\nfunction generateMatHeader(index) {\n    if (index !== undefined && index > -1) {\n         return `<mat-card-header class='tb-home-widget-link' (click)=\"ctx.actionsApi.handleWidgetAction($event, ctx.actionsApi.getActionDescriptors('elementClick')[${index}], ctx.datasources[0].entity.id)\">`\n    } else {\n       return \"<mat-card-header>\"\n    }\n}\nfunction createDataBlock(value, label, dividerStyle, mobile, index) {\n    blockData += `\n        <mat-card style=\"flex-grow: 1; width: ${mobile ? '100%' : 'auto'}; min-height: ${mobile ? 'auto' : '57px'}\" class=\"${dividerStyle}\">\n            <div class=\"divider\"></div>\n            <mat-divider vertical style=\"height:100%\"></mat-divider>\n            ${generateMatHeader(index)}\n                <mat-card-subtitle>${label}</mat-card-subtitle>\n            </mat-card-header>\n            <mat-card-content> ${ctx.sanitizer.sanitize(1, value)}</mat-card-content>\n        </mat-card>`;\n}\ncreateDataBlock(data[0].Status, \"Status\", data[0].Status === \"在线\" ? 'divider-green' : 'divider-red');\ncreateDataBlock(data[0].Name, \"Gateway Name\", '', ctx.isMobile);\nif (data[0].Version) {\n    createDataBlock(data[0].Version, \"Gateway Version\", '');\n}\ncreateDataBlock(data[0].Type, \"Gateway Type\", '');\ncreateDataBlock(\n    `<span style=\"color:rgb(25,128,56)\">${(data[1] ? data[1].count : 0)} </span>`\n    + \" | \" +\n    `<span style=\"color:rgb(203,37,48)\">${(data[2] ? data[2][\"count 2\"] : 0)} </span>`\n    , \"Devices <span class='tb-hint' style='padding-left: 0'>(Active | Inactive)</span>\", '');\ncreateDataBlock(\n    `<span style=\"color:rgb(25,128,56)\">${(data[0].active_connectors ? JSON.parse(data[0].active_connectors).length : 0)} </span>`\n    + \" | \" +\n    `<span style=\"color:rgb(203,37,48)\">${(data[0].inactive_connectors ? JSON.parse(data[0].inactive_connectors).length : 0)} </span>`\n    , \"Connectors <span class='tb-hint' style='padding-left: 0'>(Enabled | Disabled)</span>\", '', '', connectorsIndex);\ncreateDataBlock(data[0].ALL_ERRORS_COUNT || 0, \"Errors\", (data[0].ALL_ERRORS_COUNT || 0) === 0 ? 'divider-green' : 'divider-red', '', logsIndex);\nreturn `<div class=\"flex flex-row flex-wrap gap-2 cards-container\">${blockData}</div>`;",
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".divider {\n    position: absolute;\n    width: 3px;\n    top: 8px;\n    border-radius: 2px;\n    bottom: 8px;\n    border: 1px solid rgba(31, 70, 144, 1);\n    background-color: rgba(31, 70, 144, 1);\n    left: 10px;\n}\n.divider-green .divider {\n    border: 1px solid rgb(25,128,56);\n    background-color: rgb(25,128,56);\n}\n\n.divider-green .mat-mdc-card-content {\n    color: rgb(25,128,56);\n}\n\n.divider-red .divider {\n    border: 1px solid rgb(203,37,48);\n    background-color: rgb(203,37,48);\n}\n\n.divider-red .mat-mdc-card-content {\n    color: rgb(203,37,48);\n}\n\n.mdc-card {\n    position: relative;\n    padding-left: 10px;\n    margin-bottom: 1px;\n}\n\n.mat-mdc-card-subtitle {\n    font-weight: 400;\n    font-size: 12px;\n}\n\n.mat-mdc-card-header {\n    padding: 8px 16px 0;\n}\n\n.mat-mdc-card-content:last-child {\n    padding-bottom: 8px;\n    font-size: 16px;\n}\n\n.cards-container {\n    height: calc(100% - 1px);\n    justify-content: stretch;\n    align-items: center;\n    margin-bottom: 1px;\n}\n\n::ng-deep.tb-home-widget-link > div {\n    flex-grow: 1;\n    cursor: pointer;\n}\n\n .tb-home-widget-link {\n     width: 100%;\n }\n\n .tb-home-widget-link:hover::after{\n     color: inherit;\n }\n \n .tb-home-widget-link::after{\n    content: 'arrow_forward';\n    display: inline-block;\n    transform: rotate(315deg);\n    font-family: 'Material Icons';\n    font-weight: normal;\n    font-style: normal;\n    font-size: 18px;\n    color: rgba(0, 0, 0, 0.12);\n    vertical-align: bottom;\n    margin-left: 6px;\n}"
           },
-          "title": "Connectors",
+          "title": "{i18n:gateway.dashboard.connectors}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -678,7 +678,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "Connectors",
+                "name": "{i18n:gateway.dashboard.connectors}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -692,7 +692,7 @@
                 "id": "ee7216d8-ad7a-20db-1abc-2531e221f24c"
               },
               {
-                "name": "Logs",
+                "name": "{i18n:gateway.dashboard.logs}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -759,7 +759,7 @@
             "defaultSortOrder": "-createdTime",
             "useRowStyleFunction": false
           },
-          "title": "Alarms",
+          "title": "{i18n:gateway.dashboard.alarms}",
           "dropShadow": true,
           "enableFullscreen": false,
           "titleStyle": {
@@ -778,7 +778,7 @@
               {
                 "name": "createdTime",
                 "type": "alarm",
-                "label": "Created time",
+                "label": "{i18n:gateway.dashboard.created-time}",
                 "color": "#2196f3",
                 "settings": {
                   "useCellStyleFunction": false,
@@ -791,7 +791,7 @@
               {
                 "name": "type",
                 "type": "alarm",
-                "label": "Type",
+                "label": "{i18n:gateway.dashboard.type}",
                 "color": "#f44336",
                 "settings": {
                   "useCellStyleFunction": false,
@@ -804,7 +804,7 @@
               {
                 "name": "severity",
                 "type": "alarm",
-                "label": "Severity",
+                "label": "{i18n:gateway.dashboard.severity}",
                 "color": "#ffc107",
                 "settings": {
                   "useCellStyleFunction": false,
@@ -823,7 +823,7 @@
               {
                 "name": "status",
                 "type": "alarm",
-                "label": "Status",
+                "label": "{i18n:gateway.dashboard.status}",
                 "color": "#607d8b",
                 "settings": {},
                 "_hash": 0.5260411335842929
@@ -896,7 +896,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "8px",
           "settings": {},
-          "title": "Logs",
+          "title": "{i18n:gateway.dashboard.logs}",
           "showTitleIcon": false,
           "dropShadow": true,
           "enableFullscreen": true,
@@ -962,7 +962,7 @@
             "isConnectorLog": true,
             "connectorLogState": "connector_logs"
           },
-          "title": "${connectorName} logs",
+          "title": "${connectorName} {i18n:gateway.dashboard.logs}",
           "showTitleIcon": false,
           "dropShadow": true,
           "enableFullscreen": true,
@@ -1032,7 +1032,7 @@
               }
             ]
           },
-          "title": "RPC remote shell",
+          "title": "{i18n:gateway.dashboard.rpc-remote-shell}",
           "dropShadow": true,
           "enableFullscreen": true,
           "widgetStyle": {
@@ -1153,7 +1153,7 @@
             "disableStickyHeader": false,
             "useRowStyleFunction": false
           },
-          "title": "RPC Logs",
+          "title": "{i18n:gateway.dashboard.rpc-logs}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -1231,7 +1231,7 @@
               }
             ]
           },
-          "title": "RPC debug terminal",
+          "title": "{i18n:gateway.dashboard.rpc-debug-terminal}",
           "dropShadow": true,
           "enableFullscreen": true,
           "widgetStyle": {},
@@ -1305,7 +1305,7 @@
               }
             ]
           },
-          "title": "Service RPC",
+          "title": "{i18n:gateway.dashboard.service-rpc}",
           "datasources": [],
           "showTitleIcon": false,
           "titleTooltip": "",
@@ -1345,7 +1345,7 @@
           "settings": {
             "isConnector": true
           },
-          "title": "Service RPC",
+          "title": "{i18n:gateway.dashboard.service-rpc}",
           "datasources": [],
           "showTitleIcon": false,
           "titleTooltip": "",
@@ -1387,7 +1387,7 @@
                 {
                   "name": "SERVICE_LOGS",
                   "type": "timeseries",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "useCellStyleFunction": false,
@@ -1405,7 +1405,7 @@
                 {
                   "name": "SERVICE_LOGS",
                   "type": "timeseries",
-                  "label": "Details",
+                  "label": "{i18n:gateway.dashboard.details}",
                   "color": "#2196f3",
                   "settings": {
                     "useCellStyleFunction": false,
@@ -1468,7 +1468,7 @@
             "disableStickyHeader": false,
             "useRowStyleFunction": false
           },
-          "title": "RPC Logs",
+          "title": "{i18n:gateway.dashboard.rpc-logs}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -1542,7 +1542,7 @@
               }
             ]
           },
-          "title": "New RPC debug terminal",
+          "title": "{i18n:gateway.dashboard.new-rpc-debug-terminal}",
           "dropShadow": true,
           "enableFullscreen": true,
           "widgetStyle": {},
@@ -1625,7 +1625,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".action-buttons-container {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    height: 100%;\r\n    width: 100%;\r\n    align-content: center;\r\n}\r\n\r\nbutton {\r\n    flex-grow: 1;\r\n    margin: 10px;\r\n    min-width: 150px;\r\n    height: auto;\r\n    line-height: 36px;\n}"
           },
-          "title": "Service command",
+          "title": "{i18n:gateway.dashboard.service-command}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -1642,7 +1642,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "Launch command",
+                "name": "{i18n:gateway.dashboard.launch-command}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1746,7 +1746,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".action-buttons-container {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    height: 100%;\r\n    width: 100%;\r\n    align-content: start;\r\n}\r\n\r\nbutton {\r\n    flex-grow: 1;\r\n    margin: 10px;\r\n    min-width: 150px;\r\n    height: auto;\r\n    line-height: 36px;\n}"
           },
-          "title": "General configuration",
+          "title": "{i18n:gateway.dashboard.general-configuration}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -1763,7 +1763,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "General configuration",
+                "name": "{i18n:gateway.dashboard.general-configuration}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1777,7 +1777,7 @@
                 "id": "337c767b-3217-d3d3-b955-7b0bd0858a1d"
               },
               {
-                "name": "Connectors configuration",
+                "name": "{i18n:gateway.dashboard.connectors-configuration}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1791,7 +1791,7 @@
                 "id": "00469ea7-f4c4-e39d-a735-c74b6ba6a026"
               },
               {
-                "name": "Logs",
+                "name": "{i18n:gateway.dashboard.logs}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1805,7 +1805,7 @@
                 "id": "d8607421-28b4-7c3b-949b-f69c3a46b461"
               },
               {
-                "name": "Statistics",
+                "name": "{i18n:gateway.dashboard.statistics}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1824,7 +1824,7 @@
                 "id": "425ba0d8-8e26-18a5-881d-bebe27fb2a7a"
               },
               {
-                "name": "Remote Shell",
+                "name": "{i18n:gateway.dashboard.remote-shell}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -1933,7 +1933,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".mat-mdc-form-field-subscript-wrapper {\n    display: none !important;\n}\n\n.devices-tabs {\n    height: 100%;\n}\n\n::ng-deep .mat-mdc-tab-body-wrapper {\n  height: 100%;\n}"
           },
-          "title": "Gateway devices",
+          "title": "{i18n:gateway.dashboard.gateway-devices}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -2000,14 +2000,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2015,7 +2015,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2035,7 +2035,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2049,13 +2049,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2070,7 +2070,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2084,7 +2084,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2115,7 +2115,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -2174,14 +2174,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2189,7 +2189,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2209,7 +2209,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2223,13 +2223,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2244,7 +2244,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2258,7 +2258,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2289,7 +2289,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -2348,14 +2348,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2363,7 +2363,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2383,7 +2383,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2397,13 +2397,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2418,7 +2418,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2432,7 +2432,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2462,7 +2462,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -2521,14 +2521,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2536,7 +2536,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2556,7 +2556,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2570,13 +2570,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2591,7 +2591,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2605,7 +2605,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2635,7 +2635,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -2694,14 +2694,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2709,7 +2709,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2729,7 +2729,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2743,13 +2743,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2764,7 +2764,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2778,7 +2778,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2808,7 +2808,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -2867,14 +2867,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -2882,7 +2882,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -2902,7 +2902,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -2916,13 +2916,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -2937,7 +2937,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -2951,7 +2951,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -2981,7 +2981,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3040,14 +3040,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3055,7 +3055,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3075,7 +3075,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3089,13 +3089,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3110,7 +3110,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3124,7 +3124,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -3154,7 +3154,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3213,14 +3213,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3228,7 +3228,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3248,7 +3248,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3262,13 +3262,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3283,7 +3283,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3297,7 +3297,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -3327,7 +3327,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3386,14 +3386,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3401,7 +3401,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3421,7 +3421,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3435,13 +3435,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3456,7 +3456,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3470,7 +3470,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -3500,7 +3500,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3559,14 +3559,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3574,7 +3574,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3594,7 +3594,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3608,13 +3608,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3629,7 +3629,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3643,7 +3643,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -3673,7 +3673,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3732,14 +3732,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3747,7 +3747,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3767,7 +3767,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3781,13 +3781,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3802,7 +3802,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3816,7 +3816,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -3846,7 +3846,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -3905,14 +3905,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -3920,7 +3920,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -3940,7 +3940,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -3954,13 +3954,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -3975,7 +3975,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -3989,7 +3989,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4019,7 +4019,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4078,14 +4078,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -4093,7 +4093,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -4113,7 +4113,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -4127,13 +4127,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -4148,7 +4148,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -4162,7 +4162,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4192,7 +4192,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4251,14 +4251,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -4266,7 +4266,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -4286,7 +4286,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -4300,13 +4300,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -4321,7 +4321,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -4335,7 +4335,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4365,7 +4365,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4424,14 +4424,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -4439,7 +4439,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -4459,7 +4459,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -4473,13 +4473,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -4494,7 +4494,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -4508,7 +4508,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4538,7 +4538,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4597,14 +4597,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -4612,7 +4612,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -4632,7 +4632,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -4646,13 +4646,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -4667,7 +4667,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -4681,7 +4681,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4711,7 +4711,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4770,14 +4770,14 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "4px",
           "settings": {
-            "entitiesTitle": "Devices",
+            "entitiesTitle": "{i18n:gateway.dashboard.devices}",
             "enableSearch": true,
             "enableSelectColumnDisplay": true,
             "enableStickyHeader": true,
             "enableStickyAction": true,
             "reserveSpaceForHiddenAction": "true",
             "displayEntityName": true,
-            "entityNameColumnTitle": "Device Name",
+            "entityNameColumnTitle": "{i18n:gateway.dashboard.device-name}",
             "displayEntityLabel": false,
             "displayEntityType": false,
             "displayPagination": true,
@@ -4785,7 +4785,7 @@
             "defaultSortOrder": "entityName",
             "useRowStyleFunction": false
           },
-          "title": "Devices",
+          "title": "{i18n:gateway.dashboard.devices}",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": {
@@ -4805,7 +4805,7 @@
                 {
                   "name": "type",
                   "type": "entityField",
-                  "label": "Device Type",
+                  "label": "{i18n:gateway.dashboard.device-type}",
                   "color": "#2196f3",
                   "settings": {},
                   "_hash": 0.3129929097366162,
@@ -4819,13 +4819,13 @@
                 {
                   "name": "active",
                   "type": "attribute",
-                  "label": "Status",
+                  "label": "{i18n:gateway.dashboard.status}",
                   "color": "#4caf50",
                   "settings": {
                     "columnWidth": "0px",
                     "useCellStyleFunction": false,
                     "useCellContentFunction": true,
-                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"Active\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"Inactive\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
+                    "cellContentFunction": "let cssClass;\r\nswitch (value) {\r\n      case \"在线\":\r\n        cssClass = \"status status-active\";\r\n        break;\r\n      case \"离线\":\r\n           default:\r\n        cssClass = \"status status-inactive\";\r\n        break;\r\n    }\r\n    \r\n    return `<span class='${cssClass}'>${value}</span>`;",
                     "defaultColumnVisibility": "visible",
                     "columnSelectionToDisplay": "enabled"
                   },
@@ -4840,7 +4840,7 @@
                 {
                   "name": "connectorName",
                   "type": "attribute",
-                  "label": "Connector Name",
+                  "label": "{i18n:gateway.dashboard.connector-name}",
                   "color": "#f44336",
                   "settings": {},
                   "_hash": 0.012483045440007778,
@@ -4854,7 +4854,7 @@
                 {
                   "name": "connectorType",
                   "type": "attribute",
-                  "label": "Connector Type",
+                  "label": "{i18n:gateway.dashboard.connector-type}",
                   "color": "#ffc107",
                   "settings": {},
                   "_hash": 0.6004192233378134,
@@ -4884,7 +4884,7 @@
           "actions": {
             "actionCellButton": [
               {
-                "name": "Show Device Info",
+                "name": "{i18n:gateway.dashboard.show-device-info}",
                 "icon": "info",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -4972,7 +4972,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".action-buttons-container {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    height: 100%;\r\n    width: 100%;\r\n    align-content: start;\r\n}\r\n\r\nbutton {\r\n    flex-grow: 1;\r\n    margin: 10px;\r\n    min-width: 150px;\r\n    height: auto;\r\n    line-height: 36px;\r\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -4990,7 +4990,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "Storage",
+                "name": "{i18n:gateway.dashboard.storage}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -5004,7 +5004,7 @@
                 "id": "fc4c338d-5799-f7dc-9ecb-448e65f8045d"
               },
               {
-                "name": "Machine",
+                "name": "{i18n:gateway.dashboard.machine}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -5018,7 +5018,7 @@
                 "id": "b35fc758-b21a-f5d3-e968-3572f1bb9ad4"
               },
               {
-                "name": "Custom",
+                "name": "{i18n:gateway.dashboard.custom}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -5099,7 +5099,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -6850,7 +6850,7 @@
             "cardHtml": "<div class='card'>HTML code here</div>",
             "cardCss": ".card {\n    font-weight: bold;\n    font-size: 32px;\n    color: #999;\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}"
           },
-          "title": "HTML Card",
+          "title": "{i18n:gateway.dashboard.html-card}",
           "dropShadow": true,
           "useDashboardTimewindow": true,
           "displayTimewindow": true,
@@ -7397,7 +7397,7 @@
             },
             "padding": "12px"
           },
-          "title": "Machine resources",
+          "title": "{i18n:gateway.dashboard.machine-resources}",
           "dropShadow": true,
           "enableFullscreen": false,
           "titleStyle": null,
@@ -7554,7 +7554,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    align-items: flex-start;\n}\n\n.tb-card-title {\n    width: 100%;\n    display: flex;\n    flex-direction: row;\n    justify-content: space-between;\n    font-size: 1.5rem;\n}\n\n.tb-status {\n    width: 24px;\n    height: 24px;\n    position: relative;\n}\n\n.tb-status.status-ok {\n    background: #F3F6FA;\n    border-radius: 4px;\n}\n\n.tb-status:after {\n    position: absolute;\n    top: 2px;\n    left: 2px;\n    font-family: 'Material Icons Round';\n    font-size: 20px;\n    line-height: 1;\n}\n\n.tb-status.status-ok:after {\n    content: \"check\";\n    color: #198038;\n    font-weight: 600;\n}\n\n.tb-status.status-warn:after {\n    content: \"warning\";\n    color: #FAA405;\n}\n\n.tb-status.status-critical:after {\n    content: \"warning\";\n    color: #D12730;\n}\n\n.tb-value-container {\n    user-select: none;\n}\n\n.tb-count {\n    font-style: normal;\n    font-weight: 500;\n    font-size: 26px;\n    line-height: 36px;\n}\n\n.tb-total {\n    padding-left: 4px;\n    font-weight: 500;\n    font-size: 14px;\n    line-height: 20px;\n    color: rgba(0, 0, 0, 0.54);\n}\n\n@media screen and (min-width: 960px) and (max-width: 1819px) {\n    .tb-status {\n        width: 1.25rem;\n        height: 1.25rem;\n    }\n    .tb-status:after {\n        font-size: 1rem;\n    }\n    .tb-count {\n        font-size: 1.25rem;\n        line-height: 24px;\n    }\n    .tb-total {\n        font-size: 11px;\n        line-height: 16px;\n    }\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -7697,7 +7697,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    align-items: flex-start;\n}\n\n.tb-card-title {\n    width: 100%;\n    display: flex;\n    flex-direction: row;\n    justify-content: space-between;\n    font-size: 1.5rem;\n}\n\n.tb-status {\n    width: 24px;\n    height: 24px;\n    position: relative;\n}\n\n.tb-status.status-ok {\n    background: #F3F6FA;\n    border-radius: 4px;\n}\n\n.tb-status:after {\n    position: absolute;\n    top: 2px;\n    left: 2px;\n    font-family: 'Material Icons Round';\n    font-size: 20px;\n    line-height: 1;\n}\n\n.tb-status.status-ok:after {\n    content: \"check\";\n    color: #198038;\n    font-weight: 600;\n}\n\n.tb-status.status-warn:after {\n    content: \"warning\";\n    color: #FAA405;\n}\n\n.tb-status.status-critical:after {\n    content: \"warning\";\n    color: #D12730;\n}\n\n.tb-value-container {\n    user-select: none;\n}\n\n.tb-count {\n    font-style: normal;\n    font-weight: 500;\n    font-size: 26px;\n    line-height: 36px;\n}\n\n.tb-total {\n    padding-left: 4px;\n    font-weight: 500;\n    font-size: 14px;\n    line-height: 20px;\n    color: rgba(0, 0, 0, 0.54);\n}\n\n@media screen and (min-width: 960px) and (max-width: 1819px) {\n    .tb-status {\n        width: 1.25rem;\n        height: 1.25rem;\n    }\n    .tb-status:after {\n        font-size: 1rem;\n    }\n    .tb-count {\n        font-size: 1.25rem;\n        line-height: 24px;\n    }\n    .tb-total {\n        font-size: 11px;\n        line-height: 16px;\n    }\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -7840,7 +7840,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    align-items: flex-start;\n}\n\n.tb-card-title {\n    width: 100%;\n    display: flex;\n    flex-direction: row;\n    justify-content: space-between;\n    font-size: 1.5rem;\n}\n\n.tb-status {\n    width: 24px;\n    height: 24px;\n    position: relative;\n}\n\n.tb-status.status-ok {\n    background: #F3F6FA;\n    border-radius: 4px;\n}\n\n.tb-status:after {\n    position: absolute;\n    top: 2px;\n    left: 2px;\n    font-family: 'Material Icons Round';\n    font-size: 20px;\n    line-height: 1;\n}\n\n.tb-status.status-ok:after {\n    content: \"check\";\n    color: #198038;\n    font-weight: 600;\n}\n\n.tb-status.status-warn:after {\n    content: \"warning\";\n    color: #FAA405;\n}\n\n.tb-status.status-critical:after {\n    content: \"warning\";\n    color: #D12730;\n}\n\n.tb-value-container {\n    user-select: none;\n}\n\n.tb-count {\n    font-style: normal;\n    font-weight: 500;\n    font-size: 26px;\n    line-height: 36px;\n}\n\n.tb-total {\n    padding-left: 4px;\n    font-weight: 500;\n    font-size: 14px;\n    line-height: 20px;\n    color: rgba(0, 0, 0, 0.54);\n}\n\n@media screen and (min-width: 960px) and (max-width: 1819px) {\n    .tb-status {\n        width: 1.25rem;\n        height: 1.25rem;\n    }\n    .tb-status:after {\n        font-size: 1rem;\n    }\n    .tb-count {\n        font-size: 1.25rem;\n        line-height: 24px;\n    }\n    .tb-total {\n        font-size: 11px;\n        line-height: 16px;\n    }\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -7920,7 +7920,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".tb-card-content {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -8012,7 +8012,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".action-buttons-container {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    height: 100%;\r\n    width: 100%;\r\n    align-content: start;\r\n}\r\n\r\nbutton {\r\n    flex-grow: 1;\r\n    margin: 10px;\r\n    min-width: 150px;\r\n    height: auto;\r\n    line-height: 36px;\r\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -8030,7 +8030,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "Storage",
+                "name": "{i18n:gateway.dashboard.storage}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8044,7 +8044,7 @@
                 "id": "fc4c338d-5799-f7dc-9ecb-448e65f8045d"
               },
               {
-                "name": "Machine",
+                "name": "{i18n:gateway.dashboard.machine}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8058,7 +8058,7 @@
                 "id": "b35fc758-b21a-f5d3-e968-3572f1bb9ad4"
               },
               {
-                "name": "Custom",
+                "name": "{i18n:gateway.dashboard.custom}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8167,7 +8167,7 @@
             "cardHtml": "<div class='card'>HTML code here</div>",
             "cardCss": ".card {\n    font-weight: bold;\n    font-size: 32px;\n    color: #999;\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}"
           },
-          "title": "HTML Card",
+          "title": "{i18n:gateway.dashboard.html-card}",
           "dropShadow": true,
           "useDashboardTimewindow": true,
           "displayTimewindow": true,
@@ -8267,7 +8267,7 @@
             "cardHtml": "<div class='card'>HTML code here</div>",
             "cardCss": ".card {\n    font-weight: bold;\n    font-size: 32px;\n    color: #999;\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}"
           },
-          "title": "HTML Card",
+          "title": "{i18n:gateway.dashboard.html-card}",
           "dropShadow": true,
           "useDashboardTimewindow": true,
           "displayTimewindow": true,
@@ -8345,7 +8345,7 @@
             "applyDefaultMarkdownStyle": false,
             "markdownCss": ".action-buttons-container {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    flex-direction: row;\r\n    height: 100%;\r\n    width: 100%;\r\n    align-content: start;\r\n}\r\n\r\nbutton {\r\n    flex-grow: 1;\r\n    margin: 10px;\r\n    min-width: 150px;\r\n    height: auto;\r\n    line-height: 36px;\r\n}"
           },
-          "title": "Markdown/HTML Card",
+          "title": "{i18n:gateway.dashboard.markdown-html-card}",
           "showTitleIcon": false,
           "iconColor": "rgba(0, 0, 0, 0.87)",
           "iconSize": "24px",
@@ -8363,7 +8363,7 @@
           "actions": {
             "elementClick": [
               {
-                "name": "Storage",
+                "name": "{i18n:gateway.dashboard.storage}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8377,7 +8377,7 @@
                 "id": "fc4c338d-5799-f7dc-9ecb-448e65f8045d"
               },
               {
-                "name": "Machine",
+                "name": "{i18n:gateway.dashboard.machine}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8391,7 +8391,7 @@
                 "id": "b35fc758-b21a-f5d3-e968-3572f1bb9ad4"
               },
               {
-                "name": "Custom",
+                "name": "{i18n:gateway.dashboard.custom}",
                 "icon": "more_horiz",
                 "useShowWidgetActionFunction": null,
                 "showWidgetActionFunction": "return true;",
@@ -8476,7 +8476,7 @@
             "tooltipIndividual": false,
             "showLegend": false
           },
-          "title": "Gateway custom statistics ",
+          "title": "{i18n:gateway.dashboard.gateway-custom-statistics}",
           "dropShadow": true,
           "enableFullscreen": false,
           "titleStyle": {
@@ -8503,7 +8503,7 @@
     },
     "states": {
       "default": {
-        "name": "Gateway List",
+        "name": "{i18n:gateway.dashboard.title}",
         "root": true,
         "layouts": {
           "main": {
@@ -8531,7 +8531,7 @@
         }
       },
       "configuration": {
-        "name": "Configuration",
+        "name": "{i18n:gateway.dashboard.configuration}",
         "root": false,
         "layouts": {
           "main": {
@@ -8560,7 +8560,7 @@
         }
       },
       "connectors": {
-        "name": "Connectors",
+        "name": "{i18n:gateway.dashboard.connectors}",
         "root": false,
         "layouts": {
           "main": {
@@ -8646,7 +8646,7 @@
         }
       },
       "logs": {
-        "name": "Logs",
+        "name": "{i18n:gateway.dashboard.logs}",
         "root": false,
         "layouts": {
           "main": {
@@ -8674,7 +8674,7 @@
         }
       },
       "connector_logs": {
-        "name": "Logs",
+        "name": "{i18n:gateway.dashboard.logs}",
         "root": false,
         "layouts": {
           "main": {
@@ -8702,7 +8702,7 @@
         }
       },
       "remote_shell": {
-        "name": "Remote Shell",
+        "name": "{i18n:gateway.dashboard.remote-shell}",
         "root": false,
         "layouts": {
           "main": {
@@ -8774,7 +8774,7 @@
         }
       },
       "connector_rpc": {
-        "name": "Connector RPC",
+        "name": "{i18n:gateway.dashboard.connector-rpc}",
         "root": false,
         "layouts": {
           "main": {
@@ -8819,7 +8819,7 @@
         }
       },
       "storage_statistics": {
-        "name": "Storage statistics",
+        "name": "{i18n:gateway.dashboard.storage-statistics}",
         "root": false,
         "layouts": {
           "main": {
@@ -8872,7 +8872,7 @@
         }
       },
       "machine_statistics": {
-        "name": "Machine statistics",
+        "name": "{i18n:gateway.dashboard.machine-statistics}",
         "root": false,
         "layouts": {
           "main": {
@@ -8924,7 +8924,7 @@
         }
       },
       "storage_statistics_info": {
-        "name": "Storage statistics info",
+        "name": "{i18n:gateway.dashboard.storage-statistics-info}",
         "root": false,
         "layouts": {
           "main": {
@@ -8985,7 +8985,7 @@
         }
       },
       "machine_statistics_info": {
-        "name": "Machine statistics info",
+        "name": "{i18n:gateway.dashboard.machine-statistics-info}",
         "root": false,
         "layouts": {
           "main": {
@@ -9046,7 +9046,7 @@
         }
       },
       "gateway_devices_all": {
-        "name": "Gateway devices",
+        "name": "{i18n:gateway.dashboard.gateway-devices}",
         "root": false,
         "layouts": {
           "main": {
@@ -9522,7 +9522,7 @@
         }
       },
       "custom_statistics": {
-        "name": "Custom statistics",
+        "name": "{i18n:gateway.dashboard.custom-statistics}",
         "root": false,
         "layouts": {
           "main": {
@@ -9578,7 +9578,7 @@
     "entityAliases": {
       "9b7a1caa-3510-3daa-e05a-fc39b851d2c1": {
         "id": "9b7a1caa-3510-3daa-e05a-fc39b851d2c1",
-        "alias": "Devices",
+        "alias": "{i18n:gateway.dashboard.devices}",
         "filter": {
           "type": "entityType",
           "resolveMultiple": true,
@@ -10341,6 +10341,6 @@
       "dashboardCss": ""
     }
   },
-  "name": "ThingsBoard IoT Gateways",
+  "name": "ThingsBoard IoT 网关",
   "resources": null
 }

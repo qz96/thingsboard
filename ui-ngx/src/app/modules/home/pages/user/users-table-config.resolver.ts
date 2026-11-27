@@ -45,6 +45,7 @@ import {
   ActivationLinkDialogComponent,
   ActivationLinkDialogData
 } from '@modules/home/pages/user/activation-link-dialog.component';
+import { UserRolesDialogComponent, UserRolesDialogData } from '@home/components/rbac/user-roles-dialog.component';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { TenantService } from '@app/core/http/tenant.service';
@@ -152,6 +153,19 @@ export class UsersTableConfigResolver  {
         }
       );
     }
+    // RBAC 配置化：分配角色（仅系统管理员/租户管理员可操作，目标用户非 SYS_ADMIN 或当前用户为 SYS_ADMIN）
+    if (auth.userDetails && (auth.userDetails.authority === Authority.SYS_ADMIN ||
+        auth.userDetails.authority === Authority.TENANT_ADMIN)) {
+      this.config.cellActionDescriptors.push(
+        {
+          name: this.translate.instant('rbac.assign-user-roles'),
+          icon: 'admin_panel_settings',
+          isEnabled: (entity) => entity && (entity.authority !== Authority.SYS_ADMIN ||
+            auth.userDetails.authority === Authority.SYS_ADMIN),
+          onAction: ($event, entity) => this.assignUserRoles($event, entity)
+        }
+      );
+    }
   }
 
   saveUser(user: User): Observable<User> {
@@ -187,6 +201,19 @@ export class UsersTableConfigResolver  {
       $event.stopPropagation();
     }
     this.authService.loginAsUser(user.id.id).subscribe();
+  }
+
+  assignUserRoles($event: Event, user: User) {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    this.dialog.open<UserRolesDialogComponent, UserRolesDialogData, void>(UserRolesDialogComponent, {
+      disableClose: true,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {
+        user
+      }
+    }).afterClosed().subscribe();
   }
 
   displayActivationLink($event: Event, user: User) {

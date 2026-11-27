@@ -16,6 +16,7 @@
 package org.thingsboard.server.controller;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -74,6 +75,7 @@ public class AuthController extends BaseController {
     private final SecuritySettingsService securitySettingsService;
     private final RateLimitService rateLimitService;
     private final ApplicationEventPublisher eventPublisher;
+    private final org.thingsboard.server.service.security.rbac.RbacManagementService rbacManagementService;
 
 
     @ApiOperation(value = "Get current User (getUser)",
@@ -85,6 +87,15 @@ public class AuthController extends BaseController {
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         checkDashboardInfo(user.getAdditionalInfo());
         return user;
+    }
+
+    @ApiOperation(value = "Get menus visible to current user (getUserMenus)",
+            notes = "Returns the union of menus granted by the roles bound to the current user. " +
+                    "Returns an empty list when no roles are bound - the client should then fall back to the default menu assignment.")
+    @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER', 'TENANT_VIEWER')")
+    @GetMapping(value = "/auth/user/menuInfo")
+    public List<org.thingsboard.server.common.data.rbac.MenuInfo> getUserMenus() throws ThingsboardException {
+        return rbacManagementService.getUserMenus(getCurrentUser());
     }
 
     @ApiOperation(value = "Logout (logout)",
