@@ -1136,10 +1136,10 @@ export const buildUserMenu = (authState: AuthState): Array<MenuSection> => {
 };
 
 // RBAC 配置化：按后端下发的角色菜单过滤默认菜单并按 sortOrder 排序（空集合/接口失败时由调用方回落 buildUserMenu）
-// sortMap: menuId -> sortOrder（仅含启用状态的菜单）
-export const buildUserMenuFiltered = (authState: AuthState, sortMap: Map<string, number>): Array<MenuSection> => {
+// sortMap: menuId -> sortOrder（仅含启用状态的菜单）；nameMap: menuId -> 数据库菜单名称（菜单管理改名后覆盖 i18n 标签）
+export const buildUserMenuFiltered = (authState: AuthState, sortMap: Map<string, number>, nameMap?: Map<string, string>): Array<MenuSection> => {
   const references = sortMenuReferences(defaultUserMenuMap.get(authState.authUser.authority) || [], sortMap);
-  return references.map(ref => referenceToMenuSection(authState, ref)).filter(section => !!section);
+  return references.map(ref => referenceToMenuSection(authState, ref, nameMap)).filter(section => !!section);
 };
 
 const sortMenuReferences = (references: MenuReference[], sortMap: Map<string, number>): MenuReference[] => {
@@ -1164,14 +1164,21 @@ export const buildUserHome = (authState: AuthState, availableMenuSections: MenuS
     homeReferenceToHomeSection(availableMenuSections, ref)).filter(section => !!section);
 };
 
-const referenceToMenuSection = (authState: AuthState, reference: MenuReference): MenuSection | undefined => {
+const referenceToMenuSection = (authState: AuthState, reference: MenuReference, nameMap?: Map<string, string>): MenuSection | undefined => {
   if (filterMenuReference(authState, reference)) {
     const section = menuSectionMap.get(reference.id);
     if (section) {
       const result = deepClone(section);
+      // 菜单管理中修改过名称的菜单，使用数据库名称展示（customTranslate 使侧边栏/面包屑按字面量渲染）
+      const dbName = nameMap?.get(reference.id);
+      if (dbName) {
+        result.name = dbName;
+        result.fullName = dbName;
+        result.customTranslate = true;
+      }
       if (reference.pages?.length) {
         result.pages = reference.pages.map(page =>
-          referenceToMenuSection(authState, page)).filter(page => !!page);
+          referenceToMenuSection(authState, page, nameMap)).filter(page => !!page);
       }
       return result;
     } else {

@@ -69,11 +69,14 @@ export class MenuService {
           // RBAC 配置化：优先消费后端下发的角色菜单并集；为空或失败时回落默认菜单
           this.rbacService.getUserMenuInfo().subscribe({
             next: (menus) => {
-              // RBAC 配置化：menuId -> sortOrder（仅启用菜单），同时用于过滤与排序
-              const sortMap = new Map<string, number>((menus || [])
-                .filter(menu => menu.status === 1).map(menu => [menu.menuId, menu.sortOrder]));
+              // RBAC 配置化：menuId -> sortOrder（仅启用菜单），同时用于过滤与排序；
+              // nameMap: menuId -> 数据库名称，使菜单管理中的改名生效
+              const enabledMenus = (menus || []).filter(menu => menu.status === 1);
+              const sortMap = new Map<string, number>(enabledMenus.map(menu => [menu.menuId, menu.sortOrder]));
+              const nameMap = new Map<string, string>(enabledMenus
+                .filter(menu => !!menu.name).map(menu => [menu.menuId, menu.name]));
               const sections = sortMap.size ?
-                buildUserMenuFiltered(authState, sortMap) : buildUserMenu(authState);
+                buildUserMenuFiltered(authState, sortMap, nameMap) : buildUserMenu(authState);
               this.publishUserMenu(authState, sections);
             },
             error: () => this.publishUserMenu(authState, buildUserMenu(authState))
