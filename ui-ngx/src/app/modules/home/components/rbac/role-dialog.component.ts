@@ -48,6 +48,7 @@ export interface RoleDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-role-dialog',
   templateUrl: './role-dialog.component.html',
   styleUrls: ['./role-dialog.component.scss']

@@ -35,6 +35,7 @@ export interface MenuDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-menu-dialog',
   templateUrl: './menu-dialog.component.html'
 })

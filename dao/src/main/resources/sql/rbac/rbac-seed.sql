@@ -379,3 +379,26 @@ FROM tb_role_menu rm
 JOIN tb_menu parent ON parent.id = rm.menu_id AND parent.menu_type = 1
 JOIN tb_menu m ON m.parent_id = parent.id AND m.status = 1
 ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+-- ============ 区域大菜单（幂等，v3） ============
+-- 「区域配置」(tenant_profiles) 与「区域」(tenants) 收进「区域」目录下
+DO $$
+DECLARE
+    regions_id uuid := '20000000-0000-0000-0000-000000000068';
+BEGIN
+    INSERT INTO tb_menu (id, created_time, menu_id, parent_id, name, path, icon, menu_type, sort_order, status) VALUES
+        (regions_id, (extract(epoch from now()) * 1000)::bigint, 'regions', NULL, 'platform.regions', '/regions', 'map', 1, 3, 1)
+    ON CONFLICT (menu_id) DO NOTHING;
+
+    UPDATE tb_menu SET parent_id = regions_id
+    WHERE menu_id IN ('tenant_profiles', 'tenants');
+
+    -- 已拥有子菜单的角色自动获得目录授权（前端按目录 sortOrder 排序，缺授权会排到最后）
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT DISTINCT rm.role_id, regions_id
+    FROM tb_role_menu rm
+    JOIN tb_menu m ON m.id = rm.menu_id AND m.menu_id IN ('tenant_profiles', 'tenants')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    RAISE NOTICE '区域大菜单迁移完成';
+END $$;

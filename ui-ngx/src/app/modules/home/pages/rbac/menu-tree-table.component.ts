@@ -43,6 +43,7 @@ interface MenuTreeRow {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-menu-tree-table',
   templateUrl: './menu-tree-table.component.html',
   styleUrls: ['./menu-tree-table.component.scss']

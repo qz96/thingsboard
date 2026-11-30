@@ -23,7 +23,6 @@ import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
-import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.RuleChainId;
@@ -96,8 +95,6 @@ public class TbRuleChainSyncService {
         RuleChainExportData original = new RuleChainExportData();
         original.setEntity(srcChain);
         original.setMetaData(srcMeta);
-        // entityType 是 @JsonTbEntity/@JsonTypeInfo 多态类型判定依据，缺失会导致 JacksonUtil.clone 反序列化失败
-        original.setEntityType(EntityType.RULE_CHAIN);
 
         RuleChainType type = srcChain.getType();
         String name = srcChain.getName();

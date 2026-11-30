@@ -106,6 +106,8 @@
     .mat-icon {
       min-height: auto;
     }
+  }
+}
 
 @mixin _mat-icon-overwrites() {
   .mat-icon, .mat-icon.mat-primary, .mat-icon.mat-accent, .mat-icon.mat-warn {

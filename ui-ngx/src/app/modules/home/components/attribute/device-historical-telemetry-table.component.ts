@@ -38,6 +38,7 @@ export interface HistoricalTelemetryRow {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-device-historical-telemetry-table',
   templateUrl: './device-historical-telemetry-table.component.html',
   styleUrls: ['./device-historical-telemetry-table.component.scss'],

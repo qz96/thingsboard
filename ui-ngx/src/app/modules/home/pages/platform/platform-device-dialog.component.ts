@@ -32,6 +32,7 @@ export interface PlatformDeviceDialogResult {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-platform-device-dialog',
   templateUrl: './platform-device-dialog.component.html',
   styleUrls: ['./platform-device-dialog.component.scss']

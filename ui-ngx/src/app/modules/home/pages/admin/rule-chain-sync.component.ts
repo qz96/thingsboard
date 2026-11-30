@@ -35,6 +35,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'tb-rule-chain-sync',
   templateUrl: './rule-chain-sync.component.html',
   styleUrls: ['./rule-chain-sync.component.scss']

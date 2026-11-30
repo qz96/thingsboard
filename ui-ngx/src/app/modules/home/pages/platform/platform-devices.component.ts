@@ -41,6 +41,7 @@ import {
 } from '@home/pages/platform/platform-device-dialog.component';
 
 @Component({
+  standalone: false,
   selector: 'tb-platform-devices',
   templateUrl: './platform-devices.component.html',
   styleUrls: ['./platform-devices.component.scss']

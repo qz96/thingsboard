@@ -63,6 +63,7 @@ class DefaultAccessControlServiceTest {
                 new TenantAdminPermissions(),
                 null,
                 null,
+                null,
                 rbacService);
     }
 

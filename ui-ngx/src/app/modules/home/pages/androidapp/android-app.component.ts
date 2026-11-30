@@ -25,6 +25,7 @@ import { EntityType } from '@shared/models/entity-type.models';
 import { AndroidApp, AndroidAppStatus, androidAppStatusTranslations } from '@shared/models/android-app.models';
 
 @Component({
+  standalone: false,
   selector: 'tb-android-app',
   templateUrl: './android-app.component.html',
   styleUrls: ['./android-app.component.scss']

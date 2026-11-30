@@ -26,6 +26,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'tb-region-admins',
   templateUrl: './region-admins.component.html',
   styleUrls: ['./region-admins.component.scss']

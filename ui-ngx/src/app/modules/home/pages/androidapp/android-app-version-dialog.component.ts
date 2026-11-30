@@ -31,6 +31,7 @@ export interface AndroidAppVersionDialogData {
 }
 
 @Component({
+  standalone: false,
   selector: 'tb-android-app-version-dialog',
   templateUrl: './android-app-version-dialog.component.html',
   providers: [{provide: ErrorStateMatcher, useExisting: AndroidAppVersionDialogComponent}],

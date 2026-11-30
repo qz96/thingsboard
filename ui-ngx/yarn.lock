@@ -5616,9 +5616,10 @@ eastasianwidth@^0.2.0:
   integrity sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==
 
 "echarts@file:vendor/echarts":
-  version "5.5.1-TB"
+  version "5.5.4-TB"
   dependencies:
     tslib "2.3.0"
+    zrender "https://github.com/thingsboard/zrender/archive/5.5.1-TB.tar.gz"
 
 editorconfig@^1.0.4:
   version "1.0.4"
@@ -11213,6 +11214,12 @@ zone.js@~0.15.1:
   integrity sha512-XE96n56IQpJM7NAoXswY3XRLcWFW83xe0BiAOeMD7K5k5xecOeul3Qcpx6GqEeeHNkW5DWL5zOyTbEfB4eti8w==
 
 "zrender@file:vendor/zrender":
-  version "5.5.0-TB"
+  version "5.5.1-TB"
+  dependencies:
+    tslib "2.3.0"
+
+"zrender@https://github.com/thingsboard/zrender/archive/5.5.1-TB.tar.gz":
+  version "5.5.1-TB"
+  resolved "https://github.com/thingsboard/zrender/archive/5.5.1-TB.tar.gz#30d441616d8125f78ce4de9a45033207b87d5fd9"
   dependencies:
     tslib "2.3.0"

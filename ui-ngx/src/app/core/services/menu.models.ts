@@ -60,6 +60,7 @@ export enum MenuId {
   android_apps = 'android_apps',
   android_app_displays = 'android_app_displays',
   platform_devices = 'platform_devices',
+  regions = 'regions',
   region_users = 'region_users',
   region_admins = 'region_admins',
   region_viewers = 'region_viewers',
@@ -120,6 +121,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       type: 'link',
       path: '/home',
       icon: 'home'
+    }
+  ],
+  [
+    MenuId.regions,
+    {
+      id: MenuId.regions,
+      name: 'platform.regions',
+      type: 'toggle',
+      path: '/regions',
+      icon: 'map'
     }
   ],
   [
@@ -860,8 +871,13 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     [
       {id: MenuId.home},
       {id: MenuId.platform_devices},
-      {id: MenuId.tenants},
-      {id: MenuId.tenant_profiles},
+      {
+        id: MenuId.regions,
+        pages: [
+          {id: MenuId.tenant_profiles},
+          {id: MenuId.tenants}
+        ]
+      },
       {
         id: MenuId.resources,
         pages: [
@@ -891,13 +907,13 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
       {
         id: MenuId.mobile_center,
         pages: [
+          {id: MenuId.android_apps},
+          {id: MenuId.android_app_displays},
           {id: MenuId.mobile_bundles},
           {id: MenuId.mobile_apps},
           {id: MenuId.mobile_qr_code_widget}
         ]
       },
-      {id: MenuId.android_apps},
-      {id: MenuId.android_app_displays},
       {
         id: MenuId.settings,
         pages: [
@@ -1211,12 +1227,14 @@ const referenceToMenuSection = (authState: AuthState, reference: MenuReference, 
     const section = menuSectionMap.get(reference.id);
     if (section) {
       const result = deepClone(section);
-      // 菜单管理中修改过名称的菜单，使用数据库名称展示（customTranslate 使侧边栏/面包屑按字面量渲染）
+      // 菜单管理中修改过名称的菜单，使用数据库名称展示。
+      // 注意：数据库 name 既可能是 i18n key（种子数据），也可能是管理员改成的中文名，
+      // 因此这里不能设置 customTranslate（该管道查的是 custom. 前缀的控件翻译），
+      // 交给模板的 translate 管道：key 能翻译成中文，中文原名查不到 key 时原样返回。
       const dbName = nameMap?.get(reference.id);
       if (dbName) {
         result.name = dbName;
         result.fullName = dbName;
-        result.customTranslate = true;
       }
       if (reference.pages?.length) {
         result.pages = reference.pages.map(page =>
@@ -1248,12 +1266,25 @@ const filterMenuReference = (authState: AuthState, reference: MenuReference): bo
   }
 };
 
+const flattenMenuSections = (sections: MenuSection[]): MenuSection[] => {
+  const result: MenuSection[] = [];
+  for (const section of sections) {
+    result.push(section);
+    if (section.pages?.length) {
+      result.push(...flattenMenuSections(section.pages));
+    }
+  }
+  return result;
+};
+
 const homeReferenceToHomeSection = (availableMenuSections: MenuSection[], reference: HomeSectionReference): HomeSection | undefined => {
   // places 按 availableMenuSections 顺序（即 DB sortOrder）排序，而非硬编码顺序
+  // 菜单可能被收进目录（子页面），因此先拍平再查找
+  const flatSections = flattenMenuSections(availableMenuSections);
   const places = reference.places
-    .map(id => availableMenuSections.find(m => m.id === id))
+    .map(id => flatSections.find(m => m.id === id))
     .filter(p => !!p)
-    .sort((a, b) => availableMenuSections.indexOf(a!) - availableMenuSections.indexOf(b!));
+    .sort((a, b) => flatSections.indexOf(a!) - flatSections.indexOf(b!));
   if (places.length) {
     return {
       name: reference.name,
