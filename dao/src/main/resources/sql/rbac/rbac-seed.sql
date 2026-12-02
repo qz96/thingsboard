@@ -402,3 +402,141 @@ BEGIN
 
     RAISE NOTICE '区域大菜单迁移完成';
 END $$;
+
+-- ============ 菜单可见性调整（幂等，v4） ============
+-- 区域业务未使用「客户」概念，全局隐藏；同时启用自研「安卓应用」菜单
+DO $$
+BEGIN
+    UPDATE tb_menu SET status = 0 WHERE menu_id = 'customers';
+    UPDATE tb_menu SET status = 1 WHERE menu_id = 'android_apps';
+    RAISE NOTICE '菜单可见性调整完成';
+END $$;
+
+-- ============ 前端菜单分组与角色范围（幂等，v5） ============
+-- 平台管理目录仅系统管理员使用；区域人员目录仅区域管理员（TENANT_ADMIN）使用
+DO $$
+DECLARE
+    platform_id   uuid := '20000000-0000-0000-0000-0000000000a1';
+    personnel_id  uuid := '20000000-0000-0000-0000-0000000000a2';
+    sys_role_id   uuid := '10000000-0000-0000-0000-000000000001';
+    tenant_role_id uuid := '10000000-0000-0000-0000-000000000002';
+BEGIN
+    INSERT INTO tb_menu (id, created_time, menu_id, parent_id, name, path, icon, menu_type, sort_order, status) VALUES
+        (platform_id, (extract(epoch from now()) * 1000)::bigint, 'platform_management', NULL, '平台管理', '/platform-management', 'monitor-cog', 1, 1, 1),
+        (personnel_id, (extract(epoch from now()) * 1000)::bigint, 'region_personnel', NULL, '区域人员', '/region-personnel', 'user-cog', 1, 5, 1)
+    ON CONFLICT (menu_id) DO NOTHING;
+
+    -- 区域管理员不再拥有移动中心与角色管理
+    DELETE FROM tb_role_menu rm
+    USING tb_menu m
+    WHERE rm.menu_id = m.id
+      AND rm.role_id = tenant_role_id
+      AND m.menu_id IN ('mobile_center', 'mobile_bundles', 'mobile_apps', 'mobile_qr_code_widget',
+                        'android_apps', 'android_app_displays', 'role_management');
+
+    -- 区域管理员获得区域人员目录及子菜单
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT tenant_role_id, id FROM tb_menu
+    WHERE menu_id IN ('region_personnel', 'region_admins', 'region_viewers')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    -- 系统管理员获得平台管理目录
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT sys_role_id, platform_id
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    RAISE NOTICE '菜单分组与角色范围调整完成';
+END $$;
+
+-- ============ 菜单分组与新版 Vue3 对齐（幂等，v6） ============
+-- 老版 Angular 与新版 Vue3 使用同一套目录：监控中心/资产中心/规则引擎/区域管理，
+-- 平台管理下挂区域运营/权限配置/移动应用；同时恢复区域管理员的设置、通知中心、移动中心入口。
+DO $$
+DECLARE
+    monitor_id       uuid := '20000000-0000-0000-0000-0000000000b1';
+    asset_id         uuid := '20000000-0000-0000-0000-0000000000b2';
+    rule_id          uuid := '20000000-0000-0000-0000-0000000000b3';
+    region_mgmt_id   uuid := '20000000-0000-0000-0000-0000000000b4';
+    alarms_center_id uuid := '20000000-0000-0000-0000-0000000000b5';
+    calc_fields_id   uuid := '20000000-0000-0000-0000-0000000000b6';
+    platform_id      uuid;
+    regions_id       uuid;
+    mobile_id        uuid;
+    sys_role_id      uuid := '10000000-0000-0000-0000-000000000001';
+    tenant_role_id   uuid := '10000000-0000-0000-0000-000000000002';
+    viewer_role_id   uuid := '10000000-0000-0000-0000-000000000003';
+    customer_role_id uuid := '10000000-0000-0000-0000-000000000004';
+BEGIN
+    SELECT id INTO platform_id FROM tb_menu WHERE menu_id = 'platform_management';
+    SELECT id INTO regions_id FROM tb_menu WHERE menu_id = 'regions';
+    SELECT id INTO mobile_id FROM tb_menu WHERE menu_id = 'mobile_center';
+
+    INSERT INTO tb_menu (id, created_time, menu_id, parent_id, name, path, icon, menu_type, sort_order, status) VALUES
+        (monitor_id, (extract(epoch from now()) * 1000)::bigint, 'monitor_center', NULL, '监控中心', '/monitor-center', 'dashboard', 1, 3, 1),
+        (asset_id, (extract(epoch from now()) * 1000)::bigint, 'asset_center', NULL, '资产中心', '/asset-center', 'category', 1, 4, 1),
+        (rule_id, (extract(epoch from now()) * 1000)::bigint, 'rule_engine', NULL, '规则引擎', '/rule-engine', 'account_tree', 1, 5, 1),
+        (region_mgmt_id, (extract(epoch from now()) * 1000)::bigint, 'region_management', NULL, '区域管理', '/region-management', 'map', 1, 6, 1),
+        (alarms_center_id, (extract(epoch from now()) * 1000)::bigint, 'alarms_center', monitor_id, '报警中心', '/alarms', 'mdi:alert-outline', 1, 2, 1),
+        (calc_fields_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_fields', rule_id, '计算字段', '/calculatedFields', 'functions', 2, 58, 1)
+    ON CONFLICT (menu_id) DO NOTHING;
+
+    -- 目录归属
+    UPDATE tb_menu SET parent_id = monitor_id WHERE menu_id IN ('dashboards', 'alarms_center');
+    UPDATE tb_menu SET parent_id = asset_id WHERE menu_id IN ('entities', 'profiles', 'features');
+    UPDATE tb_menu SET parent_id = rule_id WHERE menu_id IN ('rule_chains', 'calculated_fields');
+    UPDATE tb_menu SET parent_id = region_mgmt_id WHERE menu_id IN ('region_users');
+    UPDATE tb_menu SET parent_id = platform_id WHERE menu_id IN ('regions', 'security_settings', 'mobile_center');
+    UPDATE tb_menu SET parent_id = mobile_id WHERE menu_id IN ('android_apps', 'android_app_displays');
+
+    -- 排序：与前端分组顺序保持一致
+    UPDATE tb_menu SET sort_order = 1 WHERE menu_id = 'home';
+    UPDATE tb_menu SET sort_order = 2 WHERE menu_id = 'platform_management';
+    UPDATE tb_menu SET sort_order = 7 WHERE menu_id = 'notifications_center';
+    UPDATE tb_menu SET sort_order = 8 WHERE menu_id = 'resources';
+    UPDATE tb_menu SET sort_order = 9 WHERE menu_id = 'security_settings';
+    UPDATE tb_menu SET sort_order = 10 WHERE menu_id = 'edge_management';
+    UPDATE tb_menu SET sort_order = 11 WHERE menu_id = 'settings';
+    UPDATE tb_menu SET sort_order = 12 WHERE menu_id = 'api_usage';
+    UPDATE tb_menu SET sort_order = 3 WHERE menu_id = 'regions';
+    UPDATE tb_menu SET sort_order = 1 WHERE menu_id IN ('dashboards', 'platform_devices');
+    UPDATE tb_menu SET sort_order = 2 WHERE menu_id IN ('alarms_center', 'tenants');
+    UPDATE tb_menu SET sort_order = 3 WHERE menu_id = 'tenant_profiles';
+    UPDATE tb_menu SET sort_order = 47 WHERE menu_id = 'rule_chain_sync';
+    UPDATE tb_menu SET sort_order = 38 WHERE menu_id = 'ai_models';
+
+    -- 区域管理员：恢复通知中心/设置/移动中心入口，并授权新目录与计算字段
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT tenant_role_id, id FROM tb_menu
+    WHERE menu_id IN ('monitor_center', 'asset_center', 'rule_engine', 'region_management',
+                      'alarms_center', 'calculated_fields',
+                      'notifications_center', 'notification_inbox', 'notification_sent',
+                      'notification_recipients', 'notification_templates', 'notification_rules',
+                      'settings', 'home_settings', 'notification_settings', 'repository_settings',
+                      'auto_commit_settings', 'trendz_settings', 'ai_models',
+                      'mobile_center', 'mobile_bundles', 'mobile_apps')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    -- 只读用户 / 客户用户：新目录授权
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT viewer_role_id, id FROM tb_menu
+    WHERE menu_id IN ('monitor_center', 'asset_center', 'alarms_center')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT customer_role_id, id FROM tb_menu
+    WHERE menu_id IN ('monitor_center', 'asset_center', 'alarms_center')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    -- 系统管理员：平台管理目录下的新分组授权（移动应用/区域运营/权限配置）
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT sys_role_id, id FROM tb_menu
+    WHERE menu_id IN ('platform_management', 'regions', 'security_settings', 'mobile_center')
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    -- 边缘管理是租户级能力，平台管理员无租户上下文，回收其授权
+    DELETE FROM tb_role_menu
+    WHERE role_id = sys_role_id
+      AND menu_id IN (SELECT id FROM tb_menu WHERE menu_id IN ('edge_management', 'edges', 'rulechain_templates'));
+
+    RAISE NOTICE '菜单分组与新版 Vue3 对齐完成（v6）';
+END $$;

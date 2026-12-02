@@ -157,12 +157,6 @@ export class RuleChainsTableConfigResolver  {
           icon: 'file_upload',
           isEnabled: () => true,
           onAction: ($event) => this.importRuleChain($event)
-        },
-        {
-          name: this.translate.instant('iot-hub.add-from-iot-hub'),
-          icon: 'hub',
-          isEnabled: () => true,
-          onAction: (_$event) => this.addRuleChainFromIotHub()
         }
       );
     }

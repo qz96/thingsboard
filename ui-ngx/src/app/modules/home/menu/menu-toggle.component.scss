@@ -49,5 +49,15 @@
       text-transform: none !important;
       text-rendering: optimizeLegibility;
     }
+
+    .tb-menu-toggle-list {
+      a.mat-mdc-button {
+        padding-left: 48px;
+      }
+
+      .tb-menu-toggle-list a.mat-mdc-button {
+        padding-left: 64px;
+      }
+    }
   }
 }

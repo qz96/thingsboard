@@ -1,6 +1,6 @@
 <div mat-dialog-title>
   <span>{{ title | translate }}</span>
-  <span *ngIf="readOnly" class="rbac-readonly-hint">{{ 'rbac.preset-role-readonly' | translate }}</span>
+  <span *ngIf="readOnly" class="rbac-readonly-hint">只读</span>
 </div>
 <div mat-dialog-content class="rbac-role-dialog">
   <form [formGroup]="roleFormGroup">
@@ -87,6 +87,4 @@
 </div>
 <div mat-dialog-actions class="rbac-dialog-actions">
   <button mat-button color="primary" type="button" (click)="cancel()" cdkFocusInitial>{{ 'action.cancel' | translate }}</button>
-  <button *ngIf="!readOnly" mat-raised-button color="primary" type="button" (click)="save()"
-          [disabled]="roleFormGroup.invalid || roleFormGroup.pristine">{{ 'action.save' | translate }}</button>
 </div>

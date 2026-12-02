@@ -8,7 +8,6 @@ import { filter, map, take } from 'rxjs/operators';
 import {
   buildUserHome,
   buildUserMenu,
-  buildUserMenuFiltered,
   HomeSection,
   MenuId,
   MenuSection
@@ -16,7 +15,6 @@ import {
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { AuthState } from '@core/auth/auth.models';
 import { NavigationEnd, Router } from '@angular/router';
-import { RbacService } from '@core/http/rbac.service';
 
 @Injectable({
   providedIn: 'root'
@@ -32,8 +30,7 @@ export class MenuService {
   );
 
   constructor(private store: Store<AppState>,
-              private router: Router,
-              private rbacService: RbacService) {
+              private router: Router) {
     this.store.pipe(select(selectIsAuthenticated)).subscribe(
       (authenticated: boolean) => {
         if (authenticated) {
@@ -52,21 +49,8 @@ export class MenuService {
     this.store.pipe(select(selectAuth), take(1)).subscribe(
       (authState: AuthState) => {
         if (authState.authUser) {
-          // RBAC 配置化：优先消费后端下发的角色菜单并集；为空或失败时回落默认菜单
-          this.rbacService.getUserMenuInfo().subscribe({
-            next: (menus) => {
-              // RBAC 配置化：menuId -> sortOrder（仅启用菜单），同时用于过滤与排序；
-              // nameMap: menuId -> 数据库名称，使菜单管理中的改名生效
-              const enabledMenus = (menus || []).filter(menu => menu.status === 1);
-              const sortMap = new Map<string, number>(enabledMenus.map(menu => [menu.menuId, menu.sortOrder]));
-              const nameMap = new Map<string, string>(enabledMenus
-                .filter(menu => !!menu.name).map(menu => [menu.menuId, menu.name]));
-              const sections = sortMap.size ?
-                buildUserMenuFiltered(authState, sortMap, nameMap) : buildUserMenu(authState);
-              this.publishUserMenu(authState, sections);
-            },
-            error: () => this.publishUserMenu(authState, buildUserMenu(authState))
-          });
+          // 菜单按 Authority 硬编码（原生 ThingsBoard 模型），不再依赖 RBAC 菜单配置
+          this.publishUserMenu(authState, buildUserMenu(authState));
         }
       }
     );
@@ -86,11 +70,18 @@ export class MenuService {
     const url = this.router.url;
     const openedMenuSections = getCurrentOpenedMenuSections(this.store);
     if (this.currentMenuSections?.length) {
-      this.currentMenuSections.filter(section => section.type === 'toggle' &&
-        (url.startsWith(section.path) || openedMenuSections.includes(section.path))).forEach(
+      this.allMenuSections(this.currentMenuSections).filter(section => section.type === 'toggle' &&
+        this.sectionContainsUrl(section, url, openedMenuSections)).forEach(
         section => section.opened = true
       );
     }
+  }
+
+  private sectionContainsUrl(section: MenuSection, url: string, openedMenuSections: string[]): boolean {
+    if (url.startsWith(section.path) || openedMenuSections.includes(section.path)) {
+      return true;
+    }
+    return !!section.pages?.some(page => this.sectionContainsUrl(page, url, openedMenuSections));
   }
 
   private allMenuLinks(sections: Array<MenuSection>): Array<MenuSection> {

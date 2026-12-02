@@ -41,8 +41,8 @@ export class RolesTableConfigResolver {
     private translate: TranslateService,
     private dialog: MatDialog
   ) {
-    this.config.selectionEnabled = true;
-    this.config.addAsTextButton = true;
+    this.config.selectionEnabled = false;
+    this.config.addAsTextButton = false;
     this.config.detailsPanelEnabled = false;
     this.config.tableTitle = this.translate.instant('rbac.roles');
 
@@ -60,8 +60,6 @@ export class RolesTableConfigResolver {
     this.config.addDialogStyle = {width: '950px', maxHeight: '100vh'};
     this.config.defaultSortOrder = {property: 'createdTime', direction: Direction.DESC};
 
-    this.config.addEntity = () => this.openDialog(null, true);
-
     this.config.columns.push(
       new DateEntityTableColumn<RbacRole>('createdTime', 'common.created-time', this.datePipe, '170px'),
       new EntityTableColumn<RbacRole>('name', 'rbac.role-name', '20%'),
@@ -74,20 +72,12 @@ export class RolesTableConfigResolver {
       new EntityTableColumn<RbacRole>('description', 'rbac.role-description', '38%', entity => entity.description)
     );
 
-    this.config.deleteEnabled = entity => entity && entity.roleType !== RBAC_ROLE_TYPE_PRESET;
-    this.config.deleteEntityTitle = role => this.translate.instant('rbac.delete-role-title', {roleName: role.name});
-    this.config.deleteEntityContent = () => this.translate.instant('rbac.delete-role-text');
-    this.config.deleteEntitiesTitle = count => this.translate.instant('rbac.delete-roles-title', {count});
-    this.config.deleteEntitiesContent = () => this.translate.instant('rbac.delete-roles-text');
-
-    this.config.deleteEntity = id => this.rbacService.deleteRole(id.id);
-
     this.config.entitiesFetchFunction = pageLink => this.rbacService.getRoles(pageLink);
 
-    this.config.cellActionDescriptors = this.configureCellActions();
+    this.config.cellActionDescriptors = [];
 
     this.config.handleRowClick = ($event, role) => {
-      this.editRole($event, role);
+      this.openDialog(role).subscribe();
       return true;
     };
   }
@@ -96,29 +86,14 @@ export class RolesTableConfigResolver {
     return this.config;
   }
 
-  private configureCellActions(): Array<any> {
-    return [
-      {
-        name: this.translate.instant('action.edit'),
-        icon: 'edit',
-        isEnabled: () => true,
-        onAction: ($event, entity) => this.editRole($event, entity)
-      }
-    ];
-  }
-
-  private editRole($event, role: RbacRole): void {
-    $event?.stopPropagation();
-    this.openDialog(role, false).subscribe(res => res ? this.config.updateData() : null);
-  }
-
-  private openDialog(role: RbacRole, isAdd = false): Observable<RbacRole> {
+  private openDialog(role: RbacRole): Observable<RbacRole> {
     return this.dialog.open<RoleDialogComponent, RoleDialogData, RbacRole>(RoleDialogComponent, {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
       data: {
-        isAdd,
-        role
+        isAdd: false,
+        role,
+        readOnly: true
       }
     }).afterClosed();
   }

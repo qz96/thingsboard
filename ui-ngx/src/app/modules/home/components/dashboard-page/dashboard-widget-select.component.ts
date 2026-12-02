@@ -635,13 +635,6 @@ export class DashboardWidgetSelectComponent {
     return this.installedSubMode === 'allWidgets' || this.widgetsBundle !== null;
   }
 
-  showTopLevelWidgetModeToggle(): boolean {
-    if (this.selectWidgetMode === 'installed') {
-      return !this.widgetsBundle && this.installedSubMode === 'default';
-    }
-    return this.iotHubSubMode === 'default';
-  }
-
   showBackButton(): boolean {
     if (this.selectWidgetMode === 'installed') {
       return !!this.widgetsBundle || this.installedSubMode === 'allWidgets';

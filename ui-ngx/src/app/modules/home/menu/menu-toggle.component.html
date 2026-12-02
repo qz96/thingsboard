@@ -13,6 +13,9 @@
 </a>
 <ul id="docs-menu-{{section.name | nospace}}" class="tb-menu-toggle-list" [style.height]="sectionHeight()">
   <li *ngFor="let page of section.pages; trackBy: trackBySectionPages">
-    <tb-menu-link [section]="page"></tb-menu-link>
+    <tb-menu-toggle *ngIf="page.type === 'toggle'; else menuLink" [section]="page"></tb-menu-toggle>
+    <ng-template #menuLink>
+      <tb-menu-link [section]="page"></tb-menu-link>
+    </ng-template>
   </li>
 </ul>

@@ -404,13 +404,7 @@ export class DevicesTableConfigResolver  {
           icon: 'file_upload',
           isEnabled: () => true,
           onAction: ($event) => this.importDevices($event)
-        },
-        {
-          name: this.translate.instant('iot-hub.add-from-iot-hub'),
-          icon: 'hub',
-          isEnabled: () => true,
-          onAction: (_$event) => this.addDeviceFromIotHub()
-        },
+        }
       );
       this.config.addEntity = () => {this.deviceWizard(null); return of(null); };
     }

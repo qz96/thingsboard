@@ -403,7 +403,7 @@ const routes: Routes = [
     data: {
       auth: [Authority.SYS_ADMIN, Authority.TENANT_ADMIN],
       breadcrumb: {
-        menuId: MenuId.security_settings
+        menuId: MenuId.security_center
       }
     },
     children: [

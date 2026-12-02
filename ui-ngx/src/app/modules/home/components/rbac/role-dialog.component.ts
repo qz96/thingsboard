@@ -21,22 +21,16 @@ import { AppState } from '@core/core.state';
 import { Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TranslateService } from '@ngx-translate/core';
-import { mergeMap, map } from 'rxjs/operators';
-import { forkJoin, of } from 'rxjs';
-import { deepTrim } from '@core/utils';
 import { Authority } from '@shared/models/authority.enum';
+import { buildMenuSectionsByAuthority, MenuSection } from '@core/services/menu.models';
 import {
-  buildRbacMenuTree,
   RBAC_MENU_TYPE_FOLDER,
-  RBAC_ROLE_TYPE_PRESET,
   RbacMenuTreeNode,
   RbacRole,
   rbacAuthorityNames,
   rbacBaseAuthorities,
   rbacOperationList,
   rbacOperationNames,
-  RbacRolePermission,
   rbacResourceList,
   rbacResourceNames
 } from '@shared/models/rbac.models';
@@ -45,6 +39,7 @@ import { RbacService } from '@core/http/rbac.service';
 export interface RoleDialogData {
   isAdd?: boolean;
   role?: RbacRole;
+  readOnly?: boolean;
 }
 
 @Component({
@@ -78,14 +73,13 @@ export class RoleDialogComponent extends DialogComponent<RoleDialogComponent, Rb
               protected dialogRef: MatDialogRef<RoleDialogComponent, RbacRole>,
               @Inject(MAT_DIALOG_DATA) public data: RoleDialogData,
               private fb: FormBuilder,
-              private rbacService: RbacService,
-              private translate: TranslateService) {
+              private rbacService: RbacService) {
     super(store, router, dialogRef);
 
     const role = this.data.role;
     this.isAdd = !!this.data.isAdd;
-    this.readOnly = !this.isAdd && role && role.roleType === RBAC_ROLE_TYPE_PRESET;
-    this.title = this.isAdd ? 'rbac.add-role' : (this.readOnly ? 'rbac.view-role' : 'rbac.edit-role');
+    this.readOnly = !!this.data.readOnly || !this.isAdd;
+    this.title = this.isAdd ? 'rbac.add-role' : 'rbac.view-role';
 
     this.roleFormGroup = this.fb.group({
       name: [role ? role.name : '', [Validators.required, Validators.maxLength(255), Validators.pattern(/.*\S.*/)]],
@@ -101,23 +95,40 @@ export class RoleDialogComponent extends DialogComponent<RoleDialogComponent, Rb
   }
 
   private loadRoleConfig(role: RbacRole) {
-    this.rbacService.getAllMenus().pipe(
-      map(catalog => buildRbacMenuTree(catalog.filter(menu => menu.status !== -1),
-        key => this.translate.instant(key) || key)),
-      mergeMap(nodes => {
-        this.menuNodes = nodes;
-        if (role && role.id && role.id.id) {
-          return forkJoin([
-            this.rbacService.getRolePermissions(role.id.id),
-            this.rbacService.getRoleMenus(role.id.id)
-          ]).pipe(map(([permissions, menuIds]) => ({permissions, menuIds})));
-        }
-        return of({permissions: [] as Array<RbacRolePermission>, menuIds: [] as Array<string>});
-      })
-    ).subscribe(({permissions, menuIds}) => {
-      this.checkedMenuIds = new Set(menuIds || []);
-      this.permissionSet = new Set((permissions || []).map(p => `${p.resource}:${p.operation}`));
+    const authority = role && role.baseAuthority ? role.baseAuthority : Authority.TENANT_ADMIN;
+    this.menuNodes = this.buildMenuNodes(buildMenuSectionsByAuthority(authority));
+    this.checkedMenuIds = new Set(this.collectMenuIds(this.menuNodes));
+    if (role && role.id && role.id.id) {
+      this.rbacService.getRolePermissions(role.id.id).subscribe(permissions => {
+        this.permissionSet = new Set((permissions || []).map(p => `${p.resource}:${p.operation}`));
+      });
+    }
+  }
+
+  private buildMenuNodes(sections: Array<MenuSection>): Array<RbacMenuTreeNode> {
+    return sections.map((section, index) => ({
+      menu: {
+        id: section.id as string,
+        menuId: section.id as string,
+        name: section.name,
+        path: section.path,
+        icon: section.icon,
+        menuType: section.type === 'toggle' ? RBAC_MENU_TYPE_FOLDER : 2,
+        sortOrder: index,
+        status: 1
+      },
+      label: section.name,
+      children: this.buildMenuNodes(section.pages || [])
+    }));
+  }
+
+  private collectMenuIds(nodes: Array<RbacMenuTreeNode>): Array<string> {
+    const ids: Array<string> = [];
+    nodes.forEach(node => {
+      ids.push(node.menu.id);
+      ids.push(...this.collectMenuIds(node.children));
     });
+    return ids;
   }
 
   // ============ 菜单树勾选 ============
@@ -169,30 +180,6 @@ export class RoleDialogComponent extends DialogComponent<RoleDialogComponent, Rb
 
   cancel(): void {
     this.dialogRef.close(null);
-  }
-
-  save(): void {
-    if (this.roleFormGroup.invalid) {
-      this.roleFormGroup.markAllAsTouched();
-      return;
-    }
-    const role: RbacRole = {...this.data.role, ...this.roleFormGroup.getRawValue()};
-    role.roleType = this.data.role ? this.data.role.roleType : 0;
-    this.rbacService.saveRole(deepTrim(role)).pipe(
-      mergeMap(saved => {
-        if (this.readOnly || !saved.id) {
-          return of(saved);
-        }
-        const permissions: Array<RbacRolePermission> = Array.from(this.permissionSet).map(key => {
-          const [resource, operation] = key.split(':');
-          return {resource, operation} as RbacRolePermission;
-        });
-        return forkJoin([
-          this.rbacService.saveRolePermissions(saved.id.id, permissions),
-          this.rbacService.saveRoleMenus(saved.id.id, Array.from(this.checkedMenuIds))
-        ]).pipe(map(() => saved));
-      })
-    ).subscribe(saved => this.dialogRef.close(saved));
   }
 
 }
