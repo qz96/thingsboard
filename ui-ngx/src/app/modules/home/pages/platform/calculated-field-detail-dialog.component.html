@@ -1,0 +1,87 @@
+<!--
+
+    Copyright © 2016-2025 The Thingsboard Authors
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<h2 mat-dialog-title>计算字段详情</h2>
+<mat-dialog-content class="detail-content">
+  <div class="detail-grid">
+    <div class="detail-item">
+      <span class="label">名称</span>
+      <span class="value">{{ data.field.name }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">区域</span>
+      <span class="value">{{ data.field.tenantTitle || data.field.tenantId }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">类型</span>
+      <span class="value">{{ data.field.type || '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">创建时间</span>
+      <span class="value">{{ formatTime(data.field.createdTime) }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">宿主类型</span>
+      <span class="value">{{ data.field.entityType || '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">宿主</span>
+      <span class="value">{{ data.field.entityName || data.field.entityId || '—' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="label">输出</span>
+      <span class="value">
+        {{ data.field.outputType || '—' }}<span *ngIf="data.field.outputName"> / {{ data.field.outputName }}</span>
+      </span>
+    </div>
+    <div class="detail-item">
+      <span class="label">外部引用</span>
+      <span class="value" [class.warn]="data.field.hasExternalRefs">
+        {{ data.field.hasExternalRefs ? '有' : '无' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="section" *ngIf="data.field.references?.length">
+    <div class="section-title">引用的实体</div>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>路径</th>
+          <th>实体 ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ref of data.field.references">
+          <td>{{ ref.path }}</td>
+          <td>{{ ref.entityId }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">配置</div>
+    <pre class="config-text">{{ configurationText }}</pre>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">关闭</button>
+  <button mat-raised-button color="primary" type="button" (click)="enterRegion()">
+    进入区域
+  </button>
+</mat-dialog-actions>

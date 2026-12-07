@@ -44,6 +44,10 @@ export class RbacService {
     return this.http.get<Array<RbacMenu>>('/api/menu', defaultHttpOptionsFromConfig(config));
   }
 
+  public updateMenuStatus(menuId: string, status: number, config?: RequestConfig): Observable<RbacMenu> {
+    return this.http.put<RbacMenu>(`/api/menu/${menuId}/status`, {status}, defaultHttpOptionsFromConfig(config));
+  }
+
   public saveMenu(menu: RbacMenu, config?: RequestConfig): Observable<RbacMenu> {
     return this.http.post<RbacMenu>('/api/menu', menu, defaultHttpOptionsFromConfig(config));
   }

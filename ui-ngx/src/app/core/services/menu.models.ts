@@ -103,10 +103,11 @@ export enum MenuId {
   api_usage = 'api_usage',
   trendz_settings = 'trendz_settings',
   ai_models = 'ai_models',
-  rule_chain_sync = 'rule_chain_sync',
   role_management = 'role_management',
+  menu_management = 'menu_management',
   operations_center = 'operations_center',
   security_center = 'security_center',
+  permission_security = 'permission_security',
   org_security = 'org_security',
   monitor_center = 'monitor_center',
   asset_center = 'asset_center',
@@ -711,6 +712,36 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.rule_engine,
+    {
+      id: MenuId.rule_engine,
+      name: '规则引擎',
+      type: 'toggle',
+      path: '/ruleChainsLedger',
+      icon: 'account_tree'
+    }
+  ],
+  [
+    MenuId.rule_chain_ledger,
+    {
+      id: MenuId.rule_chain_ledger,
+      name: '规则链台账',
+      type: 'link',
+      path: '/ruleChainsLedger',
+      icon: 'account_tree'
+    }
+  ],
+  [
+    MenuId.calculated_field_ledger,
+    {
+      id: MenuId.calculated_field_ledger,
+      name: '计算字段台账',
+      type: 'link',
+      path: '/calculatedFieldsLedger',
+      icon: 'functions'
+    }
+  ],
+  [
     MenuId.edge_management,
     {
       id: MenuId.edge_management,
@@ -805,17 +836,6 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
-    MenuId.rule_chain_sync,
-    {
-      id: MenuId.rule_chain_sync,
-      name: 'admin.rule-chain-sync',
-      fullName: 'admin.rule-chain-sync',
-      type: 'link',
-      path: '/settings/rule-chain-sync',
-      icon: 'sync'
-    }
-  ],
-  [
     MenuId.role_management,
     {
       id: MenuId.role_management,
@@ -833,6 +853,26 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       type: 'toggle',
       path: '/operations-center',
       icon: 'business'
+    }
+  ],
+  [
+    MenuId.permission_security,
+    {
+      id: MenuId.permission_security,
+      name: '权限中心',
+      type: 'toggle',
+      path: '/roles',
+      icon: 'admin_panel_settings'
+    }
+  ],
+  [
+    MenuId.menu_management,
+    {
+      id: MenuId.menu_management,
+      name: 'rbac.menu-management',
+      type: 'link',
+      path: '/menus',
+      icon: 'menu'
     }
   ],
   [
@@ -874,36 +914,6 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       path: '/asset-center',
       icon: 'category'
     }
-  ],
-  [
-    MenuId.rule_engine,
-    {
-      id: MenuId.rule_engine,
-      name: '规则引擎',
-      type: 'toggle',
-      path: '/rule-engine',
-      icon: 'account_tree'
-    }
-  ],
-  [
-    MenuId.rule_chain_ledger,
-    {
-      id: MenuId.rule_chain_ledger,
-      name: '规则链台账',
-      type: 'link',
-      path: '/ruleChainsLedger',
-      icon: 'settings_ethernet'
-    }
-  ],
-  [
-    MenuId.calculated_field_ledger,
-    {
-      id: MenuId.calculated_field_ledger,
-      name: '计算字段台账',
-      type: 'link',
-      path: '/calculatedFieldsLedger',
-      icon: 'mdi:function-variant'
-    }
   ]
 ]);
 
@@ -938,19 +948,10 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         ]
       },
       {
-        id: MenuId.security_center,
+        id: MenuId.rule_engine,
         pages: [
-          {id: MenuId.role_management},
-          {id: MenuId.security_settings_general},
-          {id: MenuId.two_fa},
-          {
-            id: MenuId.oauth2,
-            pages: [
-              {id: MenuId.domains},
-              {id: MenuId.clients}
-            ]
-          },
-          {id: MenuId.audit_log}
+          {id: MenuId.rule_chain_ledger},
+          {id: MenuId.calculated_field_ledger}
         ]
       },
       {
@@ -988,13 +989,34 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         ]
       },
       {
+        id: MenuId.security_center,
+        pages: [
+          {id: MenuId.security_settings_general},
+          {id: MenuId.two_fa},
+          {
+            id: MenuId.oauth2,
+            pages: [
+              {id: MenuId.domains},
+              {id: MenuId.clients}
+            ]
+          },
+          {id: MenuId.audit_log}
+        ]
+      },
+      {
+        id: MenuId.permission_security,
+        pages: [
+          {id: MenuId.role_management},
+          {id: MenuId.menu_management}
+        ]
+      },
+      {
         id: MenuId.settings,
         pages: [
           {id: MenuId.general},
           {id: MenuId.mail_server},
           {id: MenuId.notification_settings},
           {id: MenuId.queues},
-          {id: MenuId.rule_chain_sync},
           {id: MenuId.api_usage}
         ]
       }
@@ -1199,7 +1221,7 @@ const defaultHomeSectionMap = new Map<Authority, HomeSectionReference[]>([
         name: 'admin.system-settings',
         places: [MenuId.general, MenuId.mail_server,
           MenuId.notification_settings, MenuId.security_center, MenuId.oauth2, MenuId.domains,
-          MenuId.clients, MenuId.two_fa, MenuId.resources_library, MenuId.queues, MenuId.rule_chain_sync]
+          MenuId.clients, MenuId.two_fa, MenuId.resources_library, MenuId.queues]
       }
     ]
   ],
@@ -1278,6 +1300,41 @@ const defaultHomeSectionMap = new Map<Authority, HomeSectionReference[]>([
 export const buildUserMenu = (authState: AuthState): Array<MenuSection> => {
   const references = defaultUserMenuMap.get(authState.authUser.authority);
   return (references || []).map(ref => referenceToMenuSection(authState, ref)).filter(section => !!section);
+};
+
+/**
+ * 按后端菜单目录过滤硬编码菜单树，保持 Angular 与 Vue3 的展示/隐藏一致。
+ * menuInfo 为空时回退到默认菜单，避免无角色用户丢失全部入口。
+ *
+ * 后端只登记叶子菜单与部分目录，纯前端分组目录（如运营中心/权限中心）不在 tb_menu 中，
+ * 这类目录按子菜单是否可见决定显隐；已登记目录仍严格按 status 控制。
+ */
+export const applyBackendMenuVisibility = (sections: Array<MenuSection>,
+                                             menus: Array<{ menuId: string; status: number }>): Array<MenuSection> => {
+  const statusById = new Map(menus.map(menu => [menu.menuId, menu.status]));
+  if (!statusById.size) {
+    return sections;
+  }
+  const filterSections = (items: Array<MenuSection>): Array<MenuSection> => {
+    const result: Array<MenuSection> = [];
+    for (const section of items) {
+      const id = String(section.id);
+      const known = statusById.has(id);
+      if (known && statusById.get(id) !== 1) {
+        continue;
+      }
+      if (!known && section.type === 'link') {
+        continue;
+      }
+      const pages = section.pages ? filterSections(section.pages) : undefined;
+      if (section.type === 'toggle' && (!pages || pages.length === 0)) {
+        continue;
+      }
+      result.push({...section, pages});
+    }
+    return result;
+  };
+  return filterSections(sections);
 };
 
 // 角色管理只读页使用：按基础身份返回固定菜单树（不参与运行时权限过滤）

@@ -19,14 +19,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.server.common.data.rbac.MenuInfo;
+import org.thingsboard.server.common.data.rbac.MenuStatusUpdate;
 import org.thingsboard.server.service.security.rbac.RbacManagementService;
 
 import java.util.List;
@@ -51,18 +51,12 @@ public class MenuController extends BaseController {
         return rbacManagementService.getAllMenus();
     }
 
-    @Operation(summary = "Create or update menu entry")
+    @Operation(summary = "Update menu display status (0 - hidden, 1 - visible)")
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN')")
-    @PostMapping("/menu")
-    public MenuInfo saveMenu(@RequestBody MenuInfo menuInfo) throws org.thingsboard.server.common.data.exception.ThingsboardException {
-        return rbacManagementService.saveMenu(menuInfo);
-    }
-
-    @Operation(summary = "Delete menu entry (logical delete)")
-    @PreAuthorize("hasAnyAuthority('SYS_ADMIN')")
-    @DeleteMapping("/menu/{menuId}")
-    public void deleteMenu(@PathVariable("menuId") UUID menuId) throws org.thingsboard.server.common.data.exception.ThingsboardException {
-        rbacManagementService.deleteMenu(menuId);
+    @PutMapping("/menu/{menuId}/status")
+    public MenuInfo updateMenuStatus(@PathVariable("menuId") UUID menuId,
+                                     @RequestBody MenuStatusUpdate update) throws org.thingsboard.server.common.data.exception.ThingsboardException {
+        return rbacManagementService.updateMenuStatus(menuId, update.getStatus());
     }
 
 }

@@ -92,12 +92,19 @@ export enum MissingTargetStrategy {
   SKIP = 'SKIP'
 }
 
+export enum ExistingTargetStrategy {
+  OVERWRITE = 'OVERWRITE',
+  SKIP = 'SKIP'
+}
+
 export interface SyncRuleChainRequest {
   sourceTenantId: string;
   sourceRuleChainId?: string;
   sourceRuleChainName?: string;
   ruleChainType?: string;
   missingTargetStrategy?: MissingTargetStrategy;
+  existingTargetStrategy?: ExistingTargetStrategy;
+  targetTenantIds?: Array<string>;
   dryRun?: boolean;
 }
 

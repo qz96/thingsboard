@@ -20,6 +20,7 @@ import { EntitiesTableComponent } from '@home/components/entity/entities-table.c
 import { Authority } from '@shared/models/authority.enum';
 import { MenuId } from '@core/services/menu.models';
 import { RolesTableConfigResolver } from '@home/pages/rbac/roles-table-config.resolver';
+import { MenuTreeTableComponent } from '@home/pages/rbac/menu-tree-table.component';
 
 const routes: Routes = [
   {
@@ -34,6 +35,17 @@ const routes: Routes = [
     },
     resolve: {
       entitiesTableConfig: RolesTableConfigResolver
+    }
+  },
+  {
+    path: 'menus',
+    component: MenuTreeTableComponent,
+    data: {
+      auth: [Authority.SYS_ADMIN],
+      title: 'rbac.menu-management',
+      breadcrumb: {
+        menuId: MenuId.menu_management
+      }
     }
   }
 ];

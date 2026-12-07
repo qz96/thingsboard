@@ -22,11 +22,14 @@ import { PageLink } from '@shared/models/page/page-link';
 import { PageData } from '@shared/models/page/page-data';
 import { Device } from '@shared/models/device.models';
 import {
+  CalculatedFieldLedgerInfo,
   RegionDeviceInfo,
   RegionDeviceStatus,
   RegionLoginAsResult,
   RegionOverview,
-  RegionSummary
+  RegionSummary,
+  RuleChainCheckResult,
+  RuleChainLedgerInfo
 } from '@shared/models/platform.models';
 
 @Injectable({
@@ -74,6 +77,57 @@ export class PlatformDeviceService {
 
   public deleteRegionDevice(tenantId: string, deviceId: string, config?: RequestConfig): Observable<void> {
     return this.http.delete<void>(`/api/platform/regions/${tenantId}/devices/${deviceId}`,
+      defaultHttpOptionsFromConfig(config));
+  }
+
+  public getRuleChainLedger(pageLink: PageLink, tenantId: string, ruleChainType: string,
+                            root: boolean, config?: RequestConfig): Observable<PageData<RuleChainLedgerInfo>> {
+    let url = `/api/platform/ledger/ruleChains${pageLink.toQuery()}`;
+    if (tenantId) {
+      url += `&tenantId=${encodeURIComponent(tenantId)}`;
+    }
+    if (ruleChainType) {
+      url += `&ruleChainType=${encodeURIComponent(ruleChainType)}`;
+    }
+    if (root !== null && root !== undefined) {
+      url += `&root=${root}`;
+    }
+    return this.http.get<PageData<RuleChainLedgerInfo>>(url, defaultHttpOptionsFromConfig(config));
+  }
+
+  public getRuleChainLedgerDetail(tenantId: string, ruleChainId: string,
+                                  config?: RequestConfig): Observable<RuleChainLedgerInfo> {
+    return this.http.get<RuleChainLedgerInfo>(
+      `/api/platform/ledger/ruleChains/${tenantId}/${ruleChainId}`,
+      defaultHttpOptionsFromConfig(config));
+  }
+
+  public checkRuleChain(tenantId: string, ruleChainId: string,
+                        config?: RequestConfig): Observable<RuleChainCheckResult> {
+    return this.http.get<RuleChainCheckResult>(
+      `/api/platform/ledger/ruleChains/${tenantId}/${ruleChainId}/check`,
+      defaultHttpOptionsFromConfig(config));
+  }
+
+  public getCalculatedFieldLedger(pageLink: PageLink, tenantId: string, type: string,
+                                  entityType: string, config?: RequestConfig): Observable<PageData<CalculatedFieldLedgerInfo>> {
+    let url = `/api/platform/ledger/calculatedFields${pageLink.toQuery()}`;
+    if (tenantId) {
+      url += `&tenantId=${encodeURIComponent(tenantId)}`;
+    }
+    if (type) {
+      url += `&type=${encodeURIComponent(type)}`;
+    }
+    if (entityType) {
+      url += `&entityType=${encodeURIComponent(entityType)}`;
+    }
+    return this.http.get<PageData<CalculatedFieldLedgerInfo>>(url, defaultHttpOptionsFromConfig(config));
+  }
+
+  public getCalculatedFieldLedgerDetail(tenantId: string, calculatedFieldId: string,
+                                        config?: RequestConfig): Observable<CalculatedFieldLedgerInfo> {
+    return this.http.get<CalculatedFieldLedgerInfo>(
+      `/api/platform/ledger/calculatedFields/${tenantId}/${calculatedFieldId}`,
       defaultHttpOptionsFromConfig(config));
   }
 

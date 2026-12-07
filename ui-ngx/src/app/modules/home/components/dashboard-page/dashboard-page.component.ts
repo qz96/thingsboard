@@ -170,6 +170,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   @Input()
   embedded = false;
+  hidePoweredBy = true;
 
   @Input()
   currentState: string;
@@ -458,6 +459,9 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.dashboardResize$.observe(this.dashboardContainer.nativeElement);
     if (!this.widgetEditMode && !this.readonly && this.dashboardUtils.isEmptyDashboard(this.dashboard)) {
       this.setEditMode(true, false);
+    } else if (!this.widgetEditMode && !this.readonly && this.route.snapshot.queryParamMap.get('edit') === 'true') {
+      // 嵌入编辑入口：URL 带 edit=true 时直接进入拖拽画布模式。
+      this.setEditMode(true, false);
     }
   }
 
@@ -473,6 +477,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
     if (this.route.snapshot.queryParamMap.has('hideToolbar')) {
       this.hideToolbar = this.route.snapshot.queryParamMap.get('hideToolbar') === 'true';
+    }
+
+    if (this.route.snapshot.queryParamMap.has('hidePoweredBy')) {
+      this.hidePoweredBy = this.route.snapshot.queryParamMap.get('hidePoweredBy') === 'true';
     }
 
     if (this.route.snapshot.queryParamMap.has('embedded')) {

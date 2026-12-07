@@ -45,3 +45,54 @@ export interface RegionLoginAsResult {
 export type RegionDeviceStatus = 'ALL' | 'ACTIVE' | 'OFFLINE' | 'ALARM';
 
 export const regionDeviceStatuses: RegionDeviceStatus[] = ['ALL', 'ACTIVE', 'OFFLINE', 'ALARM'];
+
+export interface RuleChainLedgerNode {
+  id: string;
+  name: string;
+  type: string;
+  debugMode?: boolean;
+}
+
+export interface RuleChainLedgerInfo {
+  id: string;
+  tenantId: string;
+  tenantTitle: string;
+  waterProjectId?: string;
+  name: string;
+  type: string;
+  root: boolean;
+  debugMode: boolean;
+  nodeCount: number;
+  description?: string;
+  createdTime: number;
+  nodes?: Array<RuleChainLedgerNode>;
+}
+
+export interface RuleChainCheckResult {
+  selfContained: boolean;
+  nodeCount: number;
+  violations: Array<string>;
+}
+
+export interface CalculatedFieldLedgerReference {
+  path: string;
+  entityId: string;
+}
+
+export interface CalculatedFieldLedgerInfo {
+  id: string;
+  tenantId: string;
+  tenantTitle: string;
+  waterProjectId?: string;
+  name: string;
+  type: string;
+  entityType: string;
+  entityId: string;
+  entityName?: string;
+  outputType?: string;
+  outputName?: string;
+  hasExternalRefs: boolean;
+  createdTime: number;
+  configuration?: any;
+  references?: Array<CalculatedFieldLedgerReference>;
+}

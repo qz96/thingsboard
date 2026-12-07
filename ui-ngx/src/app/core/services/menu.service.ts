@@ -6,6 +6,7 @@ import { AppState } from '../core.state';
 import { getCurrentOpenedMenuSections, selectAuth, selectIsAuthenticated } from '../auth/auth.selectors';
 import { filter, map, take } from 'rxjs/operators';
 import {
+  applyBackendMenuVisibility,
   buildUserHome,
   buildUserMenu,
   HomeSection,
@@ -15,6 +16,7 @@ import {
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { AuthState } from '@core/auth/auth.models';
 import { NavigationEnd, Router } from '@angular/router';
+import { RbacService } from '@core/http/rbac.service';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +32,8 @@ export class MenuService {
   );
 
   constructor(private store: Store<AppState>,
-              private router: Router) {
+              private router: Router,
+              private rbacService: RbacService) {
     this.store.pipe(select(selectIsAuthenticated)).subscribe(
       (authenticated: boolean) => {
         if (authenticated) {
@@ -49,8 +52,12 @@ export class MenuService {
     this.store.pipe(select(selectAuth), take(1)).subscribe(
       (authState: AuthState) => {
         if (authState.authUser) {
-          // 菜单按 Authority 硬编码（原生 ThingsBoard 模型），不再依赖 RBAC 菜单配置
-          this.publishUserMenu(authState, buildUserMenu(authState));
+          // 菜单结构按 Authority 硬编码，展示/隐藏由后端 tb_menu 统一控制
+          const sections = buildUserMenu(authState);
+          this.rbacService.getUserMenuInfo().subscribe({
+            next: menus => this.publishUserMenu(authState, applyBackendMenuVisibility(sections, menus)),
+            error: () => this.publishUserMenu(authState, sections)
+          });
         }
       }
     );

@@ -5165,6 +5165,7 @@
     "status": "Status",
     "status-enabled": "Enabled",
     "status-disabled": "Disabled",
+    "menu-status-updated-success": "Menu display status updated",
     "menu-permissions": "Menu permissions",
     "operation-permissions": "Operation permissions",
     "add-role": "Add role",

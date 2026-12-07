@@ -459,6 +459,8 @@ DECLARE
     region_mgmt_id   uuid := '20000000-0000-0000-0000-0000000000b4';
     alarms_center_id uuid := '20000000-0000-0000-0000-0000000000b5';
     calc_fields_id   uuid := '20000000-0000-0000-0000-0000000000b6';
+    rule_chain_ledger_id uuid := '20000000-0000-0000-0000-0000000000b7';
+    calc_field_ledger_id uuid := '20000000-0000-0000-0000-0000000000b8';
     platform_id      uuid;
     regions_id       uuid;
     mobile_id        uuid;
@@ -477,7 +479,9 @@ BEGIN
         (rule_id, (extract(epoch from now()) * 1000)::bigint, 'rule_engine', NULL, '规则引擎', '/rule-engine', 'account_tree', 1, 5, 1),
         (region_mgmt_id, (extract(epoch from now()) * 1000)::bigint, 'region_management', NULL, '区域管理', '/region-management', 'map', 1, 6, 1),
         (alarms_center_id, (extract(epoch from now()) * 1000)::bigint, 'alarms_center', monitor_id, '报警中心', '/alarms', 'mdi:alert-outline', 1, 2, 1),
-        (calc_fields_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_fields', rule_id, '计算字段', '/calculatedFields', 'functions', 2, 58, 1)
+        (calc_fields_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_fields', rule_id, '计算字段', '/calculatedFields', 'functions', 2, 58, 1),
+        (rule_chain_ledger_id, (extract(epoch from now()) * 1000)::bigint, 'rule_chain_ledger', rule_id, '规则链台账', '/ruleChainsLedger', 'account_tree', 2, 59, 1),
+        (calc_field_ledger_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_field_ledger', rule_id, '计算字段台账', '/calculatedFieldsLedger', 'functions', 2, 60, 1)
     ON CONFLICT (menu_id) DO NOTHING;
 
     -- 目录归属
@@ -530,7 +534,8 @@ BEGIN
     -- 系统管理员：平台管理目录下的新分组授权（移动应用/区域运营/权限配置）
     INSERT INTO tb_role_menu (role_id, menu_id)
     SELECT sys_role_id, id FROM tb_menu
-    WHERE menu_id IN ('platform_management', 'regions', 'security_settings', 'mobile_center')
+    WHERE menu_id IN ('platform_management', 'regions', 'security_settings', 'mobile_center',
+                      'rule_engine', 'rule_chain_ledger', 'calculated_field_ledger')
     ON CONFLICT (role_id, menu_id) DO NOTHING;
 
     -- 边缘管理是租户级能力，平台管理员无租户上下文，回收其授权

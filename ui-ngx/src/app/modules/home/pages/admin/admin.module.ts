@@ -24,7 +24,6 @@ import { JsResourceComponent } from '@home/pages/admin/resource/js-resource.comp
 import { NgxFlowModule } from '@flowjs/ngx-flow';
 import { TrendzSettingsComponent } from '@home/pages/admin/trendz-settings.component';
 import { ResourceLibraryTabsComponent } from '@home/pages/admin/resource/resource-library-tabs.component';
-import { RuleChainSyncComponent } from '@home/pages/admin/rule-chain-sync.component';
 
 @NgModule({
   declarations:
@@ -44,8 +43,7 @@ import { RuleChainSyncComponent } from '@home/pages/admin/rule-chain-sync.compon
       RepositoryAdminSettingsComponent,
       AutoCommitAdminSettingsComponent,
       TwoFactorAuthSettingsComponent,
-      TrendzSettingsComponent,
-      RuleChainSyncComponent
+      TrendzSettingsComponent
     ],
   imports: [
     CommonModule,

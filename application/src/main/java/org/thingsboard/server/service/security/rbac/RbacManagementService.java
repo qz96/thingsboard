@@ -262,6 +262,18 @@ public class RbacManagementService {
                 .toList();
     }
 
+    public MenuInfo updateMenuStatus(UUID menuId, int status) throws ThingsboardException {
+        if (status != 0 && status != 1) {
+            throw new ThingsboardException("Menu status must be 0 or 1", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        MenuInfo menu = menuDao.findById(menuId);
+        if (menu == null || menu.getStatus() == STATUS_DELETED) {
+            throw new ThingsboardException("Menu not found!", ThingsboardErrorCode.ITEM_NOT_FOUND);
+        }
+        menu.setStatus(status);
+        return menuDao.save(menu);
+    }
+
     public MenuInfo saveMenu(MenuInfo menuInfo) throws ThingsboardException {
         if (menuInfo.getMenuId() == null || menuInfo.getMenuId().isBlank()) {
             throw new ThingsboardException("Menu id must not be empty!", ThingsboardErrorCode.BAD_REQUEST_PARAMS);

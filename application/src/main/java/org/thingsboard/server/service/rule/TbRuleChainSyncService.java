@@ -27,6 +27,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.rule.ExistingTargetStrategy;
 import org.thingsboard.server.common.data.rule.MissingTargetStrategy;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
@@ -99,6 +100,28 @@ public class TbRuleChainSyncService {
         RuleChainType type = srcChain.getType();
         String name = srcChain.getName();
 
+        if (request.getTargetTenantIds() != null && !request.getTargetTenantIds().isEmpty()) {
+            for (String targetTenantId : request.getTargetTenantIds()) {
+                TenantId tenantId = parseTenantId(targetTenantId);
+                if (tenantId.equals(srcTenant)) {
+                    continue;
+                }
+                Tenant tenant = tenantService.findTenantById(tenantId);
+                result.setTotalTenants(result.getTotalTenants() + 1);
+                if (tenant == null) {
+                    TenantSyncDetail detail = new TenantSyncDetail();
+                    detail.setTenantId(targetTenantId);
+                    detail.setStatus(TenantSyncStatus.FAILED);
+                    detail.setMessage("目标租户不存在");
+                    result.setFailed(result.getFailed() + 1);
+                    result.getTenants().add(detail);
+                    continue;
+                }
+                result.getTenants().add(processTenant(tenant, type, name, original, request, operator, result));
+            }
+            return result;
+        }
+
         PageLink pageLink = new PageLink(50);
         PageData<Tenant> tenants;
         do {
@@ -132,6 +155,14 @@ public class TbRuleChainSyncService {
         if (!hasExisting && request.getMissingTargetStrategy() == MissingTargetStrategy.SKIP) {
             detail.setStatus(TenantSyncStatus.SKIPPED);
             detail.setMessage("目标租户无同名规则链，按 SKIP 跳过");
+            result.setSkipped(result.getSkipped() + 1);
+            return detail;
+        }
+
+        // SKIP 策略且已有同名链 → 跳过
+        if (hasExisting && request.getExistingTargetStrategy() == ExistingTargetStrategy.SKIP) {
+            detail.setStatus(TenantSyncStatus.SKIPPED);
+            detail.setMessage("目标租户已存在同名规则链，按 SKIP 跳过");
             result.setSkipped(result.getSkipped() + 1);
             return detail;
         }

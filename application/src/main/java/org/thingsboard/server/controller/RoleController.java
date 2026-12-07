@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.page.PageData;
@@ -42,7 +43,7 @@ import java.util.UUID;
 
 /**
  * 角色管理接口（RBAC 配置化改造，P3）。
- * 预置角色（role_type=1）权限矩阵与菜单分配只读；自定义角色可自由配置。
+ * 角色定义、权限矩阵与菜单分配统一只读，仅保留查看和用户-角色绑定。
  */
 @RestController
 @RequestMapping("/api")
@@ -73,14 +74,14 @@ public class RoleController extends BaseController {
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN')")
     @PostMapping("/role")
     public Role saveRole(@RequestBody Role role) throws ThingsboardException {
-        return rbacManagementService.saveRole(getCurrentUser(), role);
+        throw new ThingsboardException("角色管理已改为只读", ThingsboardErrorCode.PERMISSION_DENIED);
     }
 
     @Operation(summary = "Delete role (logical delete; preset roles cannot be deleted)")
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN')")
     @DeleteMapping("/role/{roleId}")
     public void deleteRole(@PathVariable("roleId") String strRoleId) throws ThingsboardException {
-        rbacManagementService.deleteRole(getCurrentUser(), new RoleId(toUUID(strRoleId)));
+        throw new ThingsboardException("角色管理已改为只读", ThingsboardErrorCode.PERMISSION_DENIED);
     }
 
     @Operation(summary = "Get role permission matrix")
@@ -95,7 +96,7 @@ public class RoleController extends BaseController {
     @PutMapping("/role/{roleId}/permissions")
     public void saveRolePermissions(@PathVariable("roleId") String strRoleId,
                                     @RequestBody List<RolePermission> permissions) throws ThingsboardException {
-        rbacManagementService.saveRolePermissions(getCurrentUser(), new RoleId(toUUID(strRoleId)), permissions);
+        throw new ThingsboardException("角色管理已改为只读", ThingsboardErrorCode.PERMISSION_DENIED);
     }
 
     @Operation(summary = "Get menus assigned to role")
@@ -110,7 +111,7 @@ public class RoleController extends BaseController {
     @PutMapping("/role/{roleId}/menus")
     public void saveRoleMenus(@PathVariable("roleId") String strRoleId,
                               @RequestBody List<UUID> menuIds) throws ThingsboardException {
-        rbacManagementService.saveRoleMenus(getCurrentUser(), new RoleId(toUUID(strRoleId)), menuIds);
+        throw new ThingsboardException("角色管理已改为只读", ThingsboardErrorCode.PERMISSION_DENIED);
     }
 
     @Operation(summary = "Get roles bound to user")

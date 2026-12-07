@@ -5849,6 +5849,7 @@
     "status": "状态",
     "status-enabled": "启用",
     "status-disabled": "停用",
+    "menu-status-updated-success": "菜单展示状态已更新",
     "menu-permissions": "菜单权限",
     "operation-permissions": "操作权限",
     "add-role": "添加角色",
