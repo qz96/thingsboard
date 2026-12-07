@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { Injectable } from '@angular/core';
 import { defaultHttpOptionsFromConfig, RequestConfig } from './http-utils';
 import { Observable } from 'rxjs';
@@ -34,7 +20,7 @@ import {
 import { EntitiesVersionControlService } from '@core/http/entities-version-control.service';
 import { tap } from 'rxjs/operators';
 import { LoginResponse } from '@shared/models/login.models';
-import { SyncRuleChainRequest, SyncRuleChainResult, RuleChainSyncTask } from '@shared/models/rule-chain.models';
+import { SyncRuleChainRequest, SyncRuleChainResult } from '@shared/models/rule-chain.models';
 
 @Injectable({
   providedIn: 'root'
@@ -77,14 +63,6 @@ export class AdminService {
 
   public syncRuleChain(request: SyncRuleChainRequest, config?: RequestConfig): Observable<SyncRuleChainResult> {
     return this.http.post<SyncRuleChainResult>('/api/admin/ruleChain/sync', request, defaultHttpOptionsFromConfig(config));
-  }
-
-  public syncRuleChainAsync(request: SyncRuleChainRequest, config?: RequestConfig): Observable<RuleChainSyncTask> {
-    return this.http.post<RuleChainSyncTask>('/api/admin/ruleChain/sync/async', request, defaultHttpOptionsFromConfig(config));
-  }
-
-  public getRuleChainSyncTask(taskId: string, config?: RequestConfig): Observable<RuleChainSyncTask> {
-    return this.http.get<RuleChainSyncTask>(`/api/admin/ruleChain/sync/task/${taskId}`, defaultHttpOptionsFromConfig(config));
   }
 
   public getJwtSettings(config?: RequestConfig): Observable<JwtSettings> {

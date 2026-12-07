@@ -32,6 +32,7 @@ import { takeUntil } from 'rxjs/operators';
 import { isNotEmptyStr, unwrapModule } from '@core/utils';
 
 @Component({
+  standalone: false,
   selector: 'tb-android-app-display',
   templateUrl: './android-app-display.component.html',
   styleUrls: ['./android-app-display.component.scss']

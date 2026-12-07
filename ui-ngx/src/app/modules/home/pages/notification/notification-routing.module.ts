@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { RouterModule, Routes } from '@angular/router';
 import { Authority } from '@shared/models/authority.enum';
 import { NgModule } from '@angular/core';
@@ -53,6 +39,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER, Authority.SYS_ADMIN],
           title: 'notification.inbox',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_inbox
           }
@@ -67,6 +54,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.sent',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_sent
           }
@@ -81,6 +69,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.templates',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_templates
           }
@@ -95,6 +84,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.recipients',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_recipients
           },
@@ -109,6 +99,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN, Authority.SYS_ADMIN],
           title: 'notification.rules',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_rules
           }

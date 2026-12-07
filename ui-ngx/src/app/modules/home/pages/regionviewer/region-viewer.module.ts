@@ -20,11 +20,13 @@ import { SharedModule } from '@shared/shared.module';
 import { HomeComponentsModule } from '@home/components/home-components.module';
 import { UserModule } from '@home/pages/user/user.module';
 import { RegionViewersComponent } from '@home/pages/regionviewer/region-viewers.component';
+import { RegionAdminsComponent } from '@home/pages/regionviewer/region-admins.component';
 import { RegionViewerRoutingModule } from '@home/pages/regionviewer/region-viewer-routing.module';
 
 @NgModule({
   declarations: [
-    RegionViewersComponent
+    RegionViewersComponent,
+    RegionAdminsComponent
   ],
   imports: [
     CommonModule,

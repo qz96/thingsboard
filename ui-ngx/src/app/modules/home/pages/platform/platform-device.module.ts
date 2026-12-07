@@ -20,12 +20,22 @@ import { SharedModule } from '@shared/shared.module';
 import { HomeComponentsModule } from '@home/components/home-components.module';
 import { PlatformDevicesComponent } from '@home/pages/platform/platform-devices.component';
 import { PlatformDeviceDialogComponent } from '@home/pages/platform/platform-device-dialog.component';
+import { RuleChainLedgerComponent } from '@home/pages/platform/rule-chain-ledger.component';
+import { RuleChainDistributionDialogComponent } from '@home/pages/platform/rule-chain-distribution-dialog.component';
+import { CalculatedFieldLedgerComponent } from '@home/pages/platform/calculated-field-ledger.component';
+import { CalculatedFieldDetailDialogComponent } from '@home/pages/platform/calculated-field-detail-dialog.component';
+import { RegionAccountSelectDialogComponent } from '@home/pages/platform/region-account-select-dialog.component';
 import { PlatformDeviceRoutingModule } from '@home/pages/platform/platform-device-routing.module';
 
 @NgModule({
   declarations: [
     PlatformDevicesComponent,
-    PlatformDeviceDialogComponent
+    PlatformDeviceDialogComponent,
+    RuleChainLedgerComponent,
+    RuleChainDistributionDialogComponent,
+    CalculatedFieldLedgerComponent,
+    CalculatedFieldDetailDialogComponent,
+    RegionAccountSelectDialogComponent
   ],
   imports: [
     CommonModule,

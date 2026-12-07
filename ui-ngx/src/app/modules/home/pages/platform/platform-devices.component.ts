@@ -18,9 +18,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
-import { AuthService } from '@core/auth/auth.service';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { DialogService } from '@core/services/dialog.service';
@@ -39,8 +37,15 @@ import {
   PlatformDeviceDialogData,
   PlatformDeviceDialogResult
 } from '@home/pages/platform/platform-device-dialog.component';
+import {
+  RegionAccountSelectDialogComponent,
+  RegionAccountSelectDialogData
+} from '@home/pages/platform/region-account-select-dialog.component';
+import { AuthService } from '@core/auth/auth.service';
+import { User } from '@shared/models/user.model';
 
 @Component({
+  standalone: false,
   selector: 'tb-platform-devices',
   templateUrl: './platform-devices.component.html',
   styleUrls: ['./platform-devices.component.scss']
@@ -64,7 +69,6 @@ export class PlatformDevicesComponent implements OnInit, OnDestroy {
 
   loadingRegions = false;
   loadingDevices = false;
-  switchingRegion = false;
 
   displayedColumns = ['name', 'type', 'label', 'status', 'alarmCount', 'actions'];
   statuses = regionDeviceStatuses;
@@ -76,8 +80,7 @@ export class PlatformDevicesComponent implements OnInit, OnDestroy {
               private dialog: MatDialog,
               private dialogService: DialogService,
               private translate: TranslateService,
-              private authService: AuthService,
-              private snackBar: MatSnackBar) {
+              private authService: AuthService) {
   }
 
   ngOnInit(): void {
@@ -208,33 +211,24 @@ export class PlatformDevicesComponent implements OnInit, OnDestroy {
   }
 
   switchToRegion(): void {
-    if (!this.selectedRegion || this.switchingRegion) {
+    if (!this.selectedRegion) {
       return;
     }
-    this.switchingRegion = true;
-    this.platformDeviceService.loginAsRegionAdmin(this.selectedRegion.tenantId).subscribe({
-      next: (result) => {
-        this.authService.setUserFromJwtToken(result.token, result.refreshToken, true).subscribe({
-          next: () => {
-            window.location.href = '/home';
-          },
-          error: () => {
-            this.switchingRegion = false;
-            this.notifyError('platform.switch-to-region-failed');
-          }
-        });
-      },
-      error: (error) => {
-        this.switchingRegion = false;
-        this.notifyError(error?.error?.message || 'platform.switch-to-region-failed');
+    this.dialog.open<RegionAccountSelectDialogComponent, RegionAccountSelectDialogData, User>(
+      RegionAccountSelectDialogComponent,
+      {
+        width: '480px',
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        data: {
+          tenantId: this.selectedRegion.tenantId,
+          regionTitle: this.selectedRegion.title
+        }
+      }
+    ).afterClosed().subscribe((admin: User) => {
+      if (admin) {
+        this.authService.loginAsUser(admin.id.id).subscribe();
       }
     });
-  }
-
-  private notifyError(messageKey: string): void {
-    const isKey = messageKey.indexOf('platform.') === 0;
-    this.snackBar.open(isKey ? this.translate.instant(messageKey) : messageKey, null,
-      {duration: 4000, panelClass: ['tb-error-snackbar']});
   }
 
   editDevice(device: RegionDeviceInfo): void {

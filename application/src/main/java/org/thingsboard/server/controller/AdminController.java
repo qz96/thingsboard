@@ -1,18 +1,5 @@
-/**
- * Copyright © 2016-2025 The Thingsboard Authors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -77,6 +64,7 @@ import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
 import org.thingsboard.server.service.security.auth.oauth2.CookieUtils;
+import org.thingsboard.server.service.security.auth.oauth2.PrevUriValidator;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.permission.Operation;
@@ -85,7 +73,6 @@ import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainType;
-import org.thingsboard.server.common.data.rule.RuleChainSyncTask;
 import org.thingsboard.server.common.data.rule.SyncRuleChainRequest;
 import org.thingsboard.server.common.data.rule.SyncRuleChainResult;
 import org.thingsboard.server.service.rule.TbRuleChainSyncService;
@@ -101,6 +88,8 @@ import java.util.Optional;
 
 import static org.thingsboard.server.controller.ControllerConstants.SYSTEM_AUTHORITY_PARAGRAPH;
 import static org.thingsboard.server.controller.ControllerConstants.TENANT_AUTHORITY_PARAGRAPH;
+import static org.thingsboard.server.service.security.auth.oauth2.HttpCookieOAuth2AuthorizationRequestRepository.PREV_URI_COOKIE_NAME;
+import static org.thingsboard.server.service.security.auth.oauth2.HttpCookieOAuth2AuthorizationRequestRepository.PREV_URI_PARAMETER;
 
 @RestController
 @TbCoreComponent
@@ -109,8 +98,7 @@ import static org.thingsboard.server.controller.ControllerConstants.TENANT_AUTHO
 @RequiredArgsConstructor
 public class AdminController extends BaseController {
 
-    private static final String PREV_URI_PATH_PARAMETER = "prevUri";
-    private static final String PREV_URI_COOKIE_NAME = "prev_uri";
+    private static final String DEFAULT_PREV_URI = "/settings/outgoing-mail";
     private static final String STATE_COOKIE_NAME = "state";
     private static final String MAIL_SETTINGS_KEY = "mail";
 
@@ -428,10 +416,11 @@ public class AdminController extends BaseController {
             "provider sends authorization code to specified redirect uri.)")
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @GetMapping(value = "/mail/oauth2/authorize", produces = "application/text")
-    public String getAuthorizationUrl(HttpServletRequest request, HttpServletResponse response) throws ThingsboardException {
+    public String getMailOAuth2AuthorizationUrl(HttpServletRequest request, HttpServletResponse response) throws ThingsboardException {
         String state = StringUtils.generateSafeToken();
-        if (request.getParameter(PREV_URI_PATH_PARAMETER) != null) {
-            CookieUtils.addCookie(response, PREV_URI_COOKIE_NAME, request.getParameter(PREV_URI_PATH_PARAMETER), 180);
+        String prevUriParam = request.getParameter(PREV_URI_PARAMETER);
+        if (PrevUriValidator.isValid(prevUriParam)) {
+            CookieUtils.addCookie(response, PREV_URI_COOKIE_NAME, prevUriParam, 180);
         }
         CookieUtils.addCookie(response, STATE_COOKIE_NAME, state, 180);
 
@@ -453,14 +442,11 @@ public class AdminController extends BaseController {
     }
 
     @GetMapping(value = "/mail/oauth2/code", params = {"code", "state"})
-    public void codeProcessingUrl(
+    public void handleMailOAuth2Callback(
             @RequestParam(value = "code") String code, @RequestParam(value = "state") String state,
             HttpServletRequest request, HttpServletResponse response) throws ThingsboardException, IOException {
-        Optional<Cookie> prevUrlOpt = CookieUtils.getCookie(request, PREV_URI_COOKIE_NAME);
+        String redirectUrl = getMailOAuth2RedirectUrl(request);
         Optional<Cookie> cookieState = CookieUtils.getCookie(request, STATE_COOKIE_NAME);
-
-        String baseUrl = this.systemSecurityService.getBaseUrl(TenantId.SYS_TENANT_ID, new CustomerId(EntityId.NULL_UUID), request);
-        String prevUri = baseUrl + (prevUrlOpt.isPresent() ? prevUrlOpt.get().getValue() : "/settings/outgoing-mail");
 
         if (cookieState.isEmpty() || !cookieState.get().getValue().equals(state)) {
             CookieUtils.deleteCookie(request, response, STATE_COOKIE_NAME);
@@ -491,7 +477,16 @@ public class AdminController extends BaseController {
         ((ObjectNode) jsonValue).put("tokenGenerated", true);
 
         adminSettingsService.saveAdminSettings(TenantId.SYS_TENANT_ID, adminSettings);
-        response.sendRedirect(prevUri);
+        response.sendRedirect(redirectUrl);
+    }
+
+    String getMailOAuth2RedirectUrl(HttpServletRequest request) {
+        String baseUrl = this.systemSecurityService.getBaseUrl(TenantId.SYS_TENANT_ID, new CustomerId(EntityId.NULL_UUID), request);
+        String prevUri = CookieUtils.getCookie(request, PREV_URI_COOKIE_NAME)
+                .map(Cookie::getValue)
+                .filter(PrevUriValidator::isValid)
+                .orElse(DEFAULT_PREV_URI);
+        return baseUrl + prevUri;
     }
 
     @ApiOperation(value = "Get Rule Chains for a tenant (getTenantRuleChains)",
@@ -532,29 +527,6 @@ public class AdminController extends BaseController {
     @PostMapping(value = "/ruleChain/sync")
     public SyncRuleChainResult syncRuleChain(@RequestBody SyncRuleChainRequest request) throws ThingsboardException {
         return ruleChainSyncService.syncRuleChain(request, getCurrentUser());
-    }
-
-    /**
-     * 异步批量同步（几十个租户平台模板下发）：立即返回任务对象，后台按租户串行执行。
-     * 返回体中的 id 用于轮询 {@code /ruleChain/sync/task/{taskId}}。
-     */
-    @PreAuthorize("hasAuthority('SYS_ADMIN')")
-    @PostMapping(value = "/ruleChain/sync/async")
-    public RuleChainSyncTask syncRuleChainAsync(@RequestBody SyncRuleChainRequest request) throws ThingsboardException {
-        return ruleChainSyncService.startAsync(request, getCurrentUser());
-    }
-
-    /**
-     * 查询异步同步任务进度。
-     */
-    @PreAuthorize("hasAuthority('SYS_ADMIN')")
-    @GetMapping(value = "/ruleChain/sync/task/{taskId}")
-    public RuleChainSyncTask getRuleChainSyncTask(@PathVariable("taskId") String taskId) throws ThingsboardException {
-        RuleChainSyncTask task = ruleChainSyncService.getTask(taskId);
-        if (task == null) {
-            throw new ThingsboardException("任务不存在或已过期: " + taskId, ThingsboardErrorCode.ITEM_NOT_FOUND);
-        }
-        return task;
     }
 
 }

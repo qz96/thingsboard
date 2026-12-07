@@ -16,20 +16,13 @@
 package org.thingsboard.server.common.data.rule;
 
 /**
- * 目标租户「已存在同名规则链」时的处理策略。
+ * 目标租户已存在同名规则链时的处理策略。
  */
 public enum ExistingTargetStrategy {
 
-    /** 无条件覆盖（第一次铺模板或明确要强推时使用）。 */
-    OVERWRITE_ALWAYS,
+    /** 覆盖目标租户已有规则链。 */
+    OVERWRITE,
 
-    /**
-     * 仅覆盖「上次同步后未被本地修改」的租户（默认）：
-     * 目标链当前 checksum == 上次同步写入的 checksum 才覆盖；
-     * 被本地改过的租户标记为 DRIFTED 跳过，留给人工确认。
-     */
-    OVERWRITE_UNCHANGED,
-
-    /** 已存在即跳过，只给缺失的租户新增。 */
-    SKIP_EXISTING
+    /** 跳过该租户，不覆盖。 */
+    SKIP
 }

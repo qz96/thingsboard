@@ -1,0 +1,71 @@
+<!--
+
+    Copyright © 2016-2025 The Thingsboard Authors
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div class="tb-menu-tree-table">
+  <div class="tb-menu-toolbar" fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="8px">
+    <span class="table-title" translate>rbac.menu-management</span>
+    <span fxFlex></span>
+    <button mat-icon-button matTooltip="{{ 'action.refresh' | translate }}" (click)="reload()">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <div class="table-wrap" *ngIf="!loading; else loadingTpl">
+    <table>
+      <thead>
+      <tr>
+        <th class="name-col" translate>rbac.menu-name</th>
+        <th class="key-col" translate>rbac.menu-key</th>
+        <th class="path-col" translate>rbac.menu-path</th>
+        <th class="type-col" translate>rbac.menu-type</th>
+        <th class="sort-col" translate>rbac.sort-order</th>
+        <th class="status-col" translate>rbac.status</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let row of flatRows; trackBy: trackByMenuId"
+          [class.folder-row]="row.menu.menuType === folderType">
+        <td class="name-col" [style.padding-left.px]="row.level * 28 + 8">
+          <button *ngIf="row.hasChildren" mat-icon-button class="expand-btn"
+                  (click)="toggle(row.menu.id)">
+            <mat-icon>{{ expanded.has(row.menu.id) ? 'expand_more' : 'chevron_right' }}</mat-icon>
+          </button>
+          <mat-icon class="type-icon">{{ row.menu.menuType === folderType ? 'folder' : 'description' }}</mat-icon>
+          <span class="label">{{ row.label }}</span>
+          <span class="child-count" *ngIf="row.hasChildren">({{ row.childCount }})</span>
+        </td>
+        <td class="key-col">{{ row.menu.menuId }}</td>
+        <td class="path-col">{{ row.menu.path }}</td>
+        <td class="type-col">{{ (row.menu.menuType === folderType ? 'rbac.menu-type-folder' : 'rbac.menu-type-page') | translate }}</td>
+        <td class="sort-col">{{ row.menu.sortOrder }}</td>
+        <td class="status-col">
+          <mat-slide-toggle [checked]="row.menu.status === 1"
+                            (change)="toggleStatus(row, $event)"
+                            matTooltip="{{ (row.menu.status === 1 ? 'rbac.status-enabled' : 'rbac.status-disabled') | translate }}">
+          </mat-slide-toggle>
+        </td>
+      </tr>
+      <tr *ngIf="!flatRows.length">
+        <td colspan="6" class="empty-row" translate>rbac.no-menus-text</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #loadingTpl>
+    <div class="loading-row" translate>rbac.loading</div>
+  </ng-template>
+</div>

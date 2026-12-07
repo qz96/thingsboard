@@ -33,6 +33,7 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'tb-region-viewers',
   templateUrl: './region-viewers.component.html',
   styleUrls: ['./region-viewers.component.scss']

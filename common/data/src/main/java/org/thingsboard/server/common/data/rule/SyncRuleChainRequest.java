@@ -18,11 +18,13 @@ package org.thingsboard.server.common.data.rule;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 跨租户规则链同步请求。
- * 语义：遍历所有其他租户，按名称定位同名规则链；
- * 不存在时按 {@link #missingTargetStrategy} 决定 新增 或 跳过，存在时覆盖写回。
+ * 语义：默认遍历所有其他租户；指定 {@link #targetTenantIds} 时只处理目标租户。
+ * 按名称定位同名规则链：不存在时按 {@link #missingTargetStrategy} 决定新增或跳过，
+ * 存在时按 {@link #existingTargetStrategy} 决定覆盖或跳过。
  */
 @Data
 public class SyncRuleChainRequest implements Serializable {
@@ -44,12 +46,12 @@ public class SyncRuleChainRequest implements Serializable {
     /** 目标租户无同名链时的策略，默认 CREATE（新增）。可选 SKIP（跳过）。 */
     private MissingTargetStrategy missingTargetStrategy = MissingTargetStrategy.CREATE;
 
+    /** 目标租户已有同名链时的策略，默认 OVERWRITE（覆盖）。可选 SKIP（跳过）。 */
+    private ExistingTargetStrategy existingTargetStrategy = ExistingTargetStrategy.OVERWRITE;
+
+    /** 指定目标租户；为空时保持原有行为，遍历所有其他租户。 */
+    private List<String> targetTenantIds;
+
     /** 仅预览将要影响的租户，不实际写入。默认 false。 */
     private boolean dryRun = false;
-
-    /** 指定目标租户 ID 列表；为空表示全部租户（几十个租户时建议显式传入）。 */
-    private java.util.List<String> tenantIds;
-
-    /** 目标已存在同名链时的策略，默认 OVERWRITE_UNCHANGED（只覆盖未被本地修改的）。 */
-    private ExistingTargetStrategy existingTargetStrategy = ExistingTargetStrategy.OVERWRITE_UNCHANGED;
 }

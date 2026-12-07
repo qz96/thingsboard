@@ -27,6 +27,7 @@ import type { AndroidAppDisplayComponent } from '@home/pages/androidapp/android-
 import { AndroidAppService } from '@core/http/android-app.service';
 
 @Component({
+  standalone: false,
   selector: 'tb-android-app-display-dialog',
   templateUrl: './android-app-display-dialog.component.html',
   providers: [{provide: ErrorStateMatcher, useExisting: AndroidAppDisplayDialogComponent}],

@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { AuthState } from '@core/auth/auth.models';
 import { Authority } from '@shared/models/authority.enum';
 import { deepClone } from '@core/utils';
@@ -30,6 +16,7 @@ export interface MenuSection {
   pages?: Array<MenuSection>;
   opened?: boolean;
   rootOnly?: boolean;
+  isNew?: boolean;
   customTranslate?: boolean;
 }
 
@@ -73,6 +60,9 @@ export enum MenuId {
   android_apps = 'android_apps',
   android_app_displays = 'android_app_displays',
   platform_devices = 'platform_devices',
+  regions = 'regions',
+  region_users = 'region_users',
+  region_admins = 'region_admins',
   region_viewers = 'region_viewers',
   settings = 'settings',
   general = 'general',
@@ -82,14 +72,15 @@ export enum MenuId {
   repository_settings = 'repository_settings',
   auto_commit_settings = 'auto_commit_settings',
   queues = 'queues',
-  security_settings = 'security_settings',
   security_settings_general = 'security_settings_general',
   two_fa = 'two_fa',
   oauth2 = 'oauth2',
   domains = 'domains',
   clients = 'clients',
   audit_log = 'audit_log',
+  alarms_center = 'alarms_center',
   alarms = 'alarms',
+  alarm_rules = 'alarm_rules',
   dashboards = 'dashboards',
   entities = 'entities',
   devices = 'devices',
@@ -100,6 +91,7 @@ export enum MenuId {
   device_profiles = 'device_profiles',
   asset_profiles = 'asset_profiles',
   customers = 'customers',
+  calculated_fields = 'calculated_fields',
   rule_chains = 'rule_chains',
   edge_management = 'edge_management',
   edges = 'edges',
@@ -111,7 +103,17 @@ export enum MenuId {
   api_usage = 'api_usage',
   trendz_settings = 'trendz_settings',
   ai_models = 'ai_models',
-  rule_chain_sync = 'rule_chain_sync'
+  role_management = 'role_management',
+  menu_management = 'menu_management',
+  operations_center = 'operations_center',
+  security_center = 'security_center',
+  permission_security = 'permission_security',
+  org_security = 'org_security',
+  monitor_center = 'monitor_center',
+  asset_center = 'asset_center',
+  rule_engine = 'rule_engine',
+  rule_chain_ledger = 'rule_chain_ledger',
+  calculated_field_ledger = 'calculated_field_ledger'
 }
 
 declare type MenuFilter = (authState: AuthState) => boolean;
@@ -121,10 +123,20 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     MenuId.home,
     {
       id: MenuId.home,
-      name: 'home.home',
+      name: '工作台',
       type: 'link',
       path: '/home',
       icon: 'home'
+    }
+  ],
+  [
+    MenuId.regions,
+    {
+      id: MenuId.regions,
+      name: '区域信息',
+      type: 'toggle',
+      path: '/regions',
+      icon: 'map'
     }
   ],
   [
@@ -151,7 +163,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     MenuId.resources,
     {
       id: MenuId.resources,
-      name: 'admin.resources',
+      name: '资源中心',
       type: 'toggle',
       path: '/resources',
       icon: 'folder'
@@ -232,7 +244,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     {
       id: MenuId.notifications_center,
       name: 'notification.notification-center',
-      type: 'link',
+      type: 'toggle',
       path: '/notification',
       icon: 'mdi:message-badge'
     }
@@ -307,7 +319,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     {
       id: MenuId.mobile_center,
       name: 'mobile.mobile-center',
-      type: 'link',
+      type: 'toggle',
       path: '/mobile-center',
       icon: 'smartphone'
     }
@@ -357,10 +369,30 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     MenuId.android_app_displays,
     {
       id: MenuId.android_app_displays,
-      name: 'androidapp.displays',
+      name: '下载二维码配置',
       type: 'link',
       path: '/mobile-downloads',
       icon: 'qr_code'
+    }
+  ],
+  [
+    MenuId.region_users,
+    {
+      id: MenuId.region_users,
+      name: 'region-user.title',
+      type: 'toggle',
+      path: '/region-users/admins',
+      icon: 'supervisor_account'
+    }
+  ],
+  [
+    MenuId.region_admins,
+    {
+      id: MenuId.region_admins,
+      name: 'region-admin.title',
+      type: 'link',
+      path: '/region-users/admins',
+      icon: 'supervisor_account'
     }
   ],
   [
@@ -370,7 +402,7 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'region-viewer.title',
       type: 'link',
       path: '/region-viewers',
-      icon: 'supervisor_account'
+      icon: 'visibility'
     }
   ],
   [
@@ -387,8 +419,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     MenuId.settings,
     {
       id: MenuId.settings,
-      name: 'admin.settings',
-      type: 'link',
+      name: '系统设置',
+      type: 'toggle',
       path: '/settings',
       icon: 'settings'
     }
@@ -469,16 +501,6 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
-    MenuId.security_settings,
-    {
-      id: MenuId.security_settings,
-      name: 'security.security',
-      type: 'toggle',
-      path: '/security-settings',
-      icon: 'security'
-    }
-  ],
-  [
     MenuId.security_settings_general,
     {
       id: MenuId.security_settings_general,
@@ -540,13 +562,33 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
-    MenuId.alarms,
+    MenuId.alarms_center,
     {
-      id: MenuId.alarms,
+      id: MenuId.alarms_center,
       name: 'alarm.alarms',
       type: 'link',
       path: '/alarms',
       icon: 'mdi:alert-outline'
+    }
+  ],
+  [
+    MenuId.alarms,
+    {
+      id: MenuId.alarms,
+      name: 'alarm.alarm-list',
+      type: 'link',
+      path: '/alarms/alarms',
+      icon: 'mdi:alert-outline'
+    }
+  ],
+  [
+    MenuId.alarm_rules,
+    {
+      id: MenuId.alarm_rules,
+      name: 'alarm-rule.alarm-rules',
+      type: 'link',
+      path: '/alarms/alarm-rules',
+      icon: 'tune'
     }
   ],
   [
@@ -650,6 +692,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.calculated_fields,
+    {
+      id: MenuId.calculated_fields,
+      name: 'entity.type-calculated-fields',
+      type: 'link',
+      path: '/calculatedFields',
+      icon: 'mdi:function-variant',
+    }
+  ],
+  [
     MenuId.rule_chains,
     {
       id: MenuId.rule_chains,
@@ -657,6 +709,36 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       type: 'link',
       path: '/ruleChains',
       icon: 'settings_ethernet'
+    }
+  ],
+  [
+    MenuId.rule_engine,
+    {
+      id: MenuId.rule_engine,
+      name: '规则引擎',
+      type: 'toggle',
+      path: '/ruleChainsLedger',
+      icon: 'account_tree'
+    }
+  ],
+  [
+    MenuId.rule_chain_ledger,
+    {
+      id: MenuId.rule_chain_ledger,
+      name: '规则链台账',
+      type: 'link',
+      path: '/ruleChainsLedger',
+      icon: 'account_tree'
+    }
+  ],
+  [
+    MenuId.calculated_field_ledger,
+    {
+      id: MenuId.calculated_field_ledger,
+      name: '计算字段台账',
+      type: 'link',
+      path: '/calculatedFieldsLedger',
+      icon: 'functions'
     }
   ],
   [
@@ -754,14 +836,83 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
-    MenuId.rule_chain_sync,
+    MenuId.role_management,
     {
-      id: MenuId.rule_chain_sync,
-      name: 'admin.rule-chain-sync',
-      fullName: 'admin.rule-chain-sync',
+      id: MenuId.role_management,
+      name: 'rbac.role-management',
       type: 'link',
-      path: '/settings/rule-chain-sync',
-      icon: 'sync'
+      path: '/roles',
+      icon: 'admin_panel_settings'
+    }
+  ],
+  [
+    MenuId.operations_center,
+    {
+      id: MenuId.operations_center,
+      name: '运营中心',
+      type: 'toggle',
+      path: '/operations-center',
+      icon: 'business'
+    }
+  ],
+  [
+    MenuId.permission_security,
+    {
+      id: MenuId.permission_security,
+      name: '权限中心',
+      type: 'toggle',
+      path: '/roles',
+      icon: 'admin_panel_settings'
+    }
+  ],
+  [
+    MenuId.menu_management,
+    {
+      id: MenuId.menu_management,
+      name: 'rbac.menu-management',
+      type: 'link',
+      path: '/menus',
+      icon: 'menu'
+    }
+  ],
+  [
+    MenuId.security_center,
+    {
+      id: MenuId.security_center,
+      name: '安全中心',
+      type: 'toggle',
+      path: '/security-settings',
+      icon: 'security'
+    }
+  ],
+  [
+    MenuId.org_security,
+    {
+      id: MenuId.org_security,
+      name: '组织与权限',
+      type: 'toggle',
+      path: '/org-security',
+      icon: 'admin_panel_settings'
+    }
+  ],
+  [
+    MenuId.monitor_center,
+    {
+      id: MenuId.monitor_center,
+      name: '监控中心',
+      type: 'toggle',
+      path: '/monitor-center',
+      icon: 'dashboard'
+    }
+  ],
+  [
+    MenuId.asset_center,
+    {
+      id: MenuId.asset_center,
+      name: '资产中心',
+      type: 'toggle',
+      path: '/asset-center',
+      icon: 'category'
     }
   ]
 ]);
@@ -783,9 +934,26 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     Authority.SYS_ADMIN,
     [
       {id: MenuId.home},
-      {id: MenuId.platform_devices},
-      {id: MenuId.tenants},
-      {id: MenuId.tenant_profiles},
+      {
+        id: MenuId.operations_center,
+        pages: [
+          {id: MenuId.platform_devices},
+          {
+            id: MenuId.regions,
+            pages: [
+              {id: MenuId.tenants},
+              {id: MenuId.tenant_profiles}
+            ]
+          }
+        ]
+      },
+      {
+        id: MenuId.rule_engine,
+        pages: [
+          {id: MenuId.rule_chain_ledger},
+          {id: MenuId.calculated_field_ledger}
+        ]
+      },
       {
         id: MenuId.resources,
         pages: [
@@ -803,6 +971,14 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         ]
       },
       {
+        id: MenuId.mobile_center,
+        pages: [
+          {id: MenuId.mobile_apps},
+          {id: MenuId.mobile_bundles},
+          {id: MenuId.android_app_displays}
+        ]
+      },
+      {
         id: MenuId.notifications_center,
         pages: [
           {id: MenuId.notification_inbox},
@@ -813,27 +989,7 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         ]
       },
       {
-        id: MenuId.mobile_center,
-        pages: [
-          {id: MenuId.mobile_bundles},
-          {id: MenuId.mobile_apps},
-          {id: MenuId.mobile_qr_code_widget}
-        ]
-      },
-      {id: MenuId.android_apps},
-      {id: MenuId.android_app_displays},
-      {
-        id: MenuId.settings,
-        pages: [
-          {id: MenuId.general},
-          {id: MenuId.mail_server},
-          {id: MenuId.notification_settings},
-          {id: MenuId.queues},
-          {id: MenuId.rule_chain_sync}
-        ]
-      },
-      {
-        id: MenuId.security_settings,
+        id: MenuId.security_center,
         pages: [
           {id: MenuId.security_settings_general},
           {id: MenuId.two_fa},
@@ -843,7 +999,25 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
               {id: MenuId.domains},
               {id: MenuId.clients}
             ]
-          }
+          },
+          {id: MenuId.audit_log}
+        ]
+      },
+      {
+        id: MenuId.permission_security,
+        pages: [
+          {id: MenuId.role_management},
+          {id: MenuId.menu_management}
+        ]
+      },
+      {
+        id: MenuId.settings,
+        pages: [
+          {id: MenuId.general},
+          {id: MenuId.mail_server},
+          {id: MenuId.notification_settings},
+          {id: MenuId.queues},
+          {id: MenuId.api_usage}
         ]
       }
     ]
@@ -852,39 +1026,72 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     Authority.TENANT_ADMIN,
     [
       {id: MenuId.home},
-      {id: MenuId.alarms},
-      {id: MenuId.dashboards},
       {
-        id: MenuId.entities,
+        id: MenuId.monitor_center,
         pages: [
-          {id: MenuId.devices},
-          {id: MenuId.assets},
-          {id: MenuId.entity_views},
-          {id: MenuId.gateways}
+          {id: MenuId.dashboards},
+          {
+            id: MenuId.alarms_center,
+            pages: [
+              {id: MenuId.alarms},
+              {id: MenuId.alarm_rules}
+            ]
+          }
         ]
       },
       {
-        id: MenuId.profiles,
+        id: MenuId.asset_center,
         pages: [
-          {id: MenuId.device_profiles},
-          {id: MenuId.asset_profiles}
+          {
+            id: MenuId.entities,
+            pages: [
+              {id: MenuId.devices},
+              {id: MenuId.assets},
+              {id: MenuId.entity_views},
+              {id: MenuId.gateways}
+            ]
+          },
+          {
+            id: MenuId.profiles,
+            pages: [
+              {id: MenuId.device_profiles},
+              {id: MenuId.asset_profiles}
+            ]
+          },
+          {
+            id: MenuId.edge_management,
+            pages: [
+              {id: MenuId.edges},
+              {id: MenuId.rulechain_templates}
+            ]
+          },
+          {
+            id: MenuId.features,
+            pages: [
+              {id: MenuId.otaUpdates},
+              {id: MenuId.version_control}
+            ]
+          }
         ]
       },
-      {id: MenuId.customers},
-      {id: MenuId.region_viewers},
-      {id: MenuId.rule_chains},
       {
-        id: MenuId.edge_management,
+        id: MenuId.rule_engine,
         pages: [
-          {id: MenuId.edges},
-          {id: MenuId.rulechain_templates}
+          {id: MenuId.rule_chains},
+          {id: MenuId.calculated_fields}
         ]
       },
       {
-        id: MenuId.features,
+        id: MenuId.org_security,
         pages: [
-          {id: MenuId.otaUpdates},
-          {id: MenuId.version_control}
+          {
+            id: MenuId.region_users,
+            pages: [
+              {id: MenuId.region_admins},
+              {id: MenuId.region_viewers}
+            ]
+          },
+          {id: MenuId.audit_log}
         ]
       },
       {
@@ -914,14 +1121,6 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         ]
       },
       {
-        id: MenuId.mobile_center,
-        pages: [
-          {id: MenuId.mobile_bundles},
-          {id: MenuId.mobile_apps}
-        ]
-      },
-      {id: MenuId.api_usage},
-      {
         id: MenuId.settings,
         pages: [
           {id: MenuId.home_settings},
@@ -929,19 +1128,8 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
           {id: MenuId.repository_settings},
           {id: MenuId.auto_commit_settings},
           {id: MenuId.trendz_settings},
-          {id: MenuId.ai_models}
-        ]
-      },
-      {
-        id: MenuId.security_settings,
-        pages: [
-          {id: MenuId.audit_log},
-          {
-            id: MenuId.oauth2,
-            pages: [
-              {id: MenuId.clients}
-            ]
-          }
+          {id: MenuId.ai_models},
+          {id: MenuId.api_usage}
         ]
       }
     ]
@@ -950,14 +1138,29 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     Authority.TENANT_VIEWER,
     [
       {id: MenuId.home},
-      {id: MenuId.alarms},
-      {id: MenuId.dashboards},
       {
-        id: MenuId.entities,
+        id: MenuId.monitor_center,
         pages: [
-          {id: MenuId.devices},
-          {id: MenuId.assets},
-          {id: MenuId.entity_views}
+          {id: MenuId.dashboards},
+          {
+            id: MenuId.alarms_center,
+            pages: [
+              {id: MenuId.alarms}
+            ]
+          }
+        ]
+      },
+      {
+        id: MenuId.asset_center,
+        pages: [
+          {
+            id: MenuId.entities,
+            pages: [
+              {id: MenuId.devices},
+              {id: MenuId.assets},
+              {id: MenuId.entity_views}
+            ]
+          }
         ]
       }
     ]
@@ -966,23 +1169,38 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
     Authority.CUSTOMER_USER,
     [
       {id: MenuId.home},
-      {id: MenuId.alarms},
-      {id: MenuId.dashboards},
       {
-        id: MenuId.entities,
+        id: MenuId.monitor_center,
         pages: [
-          {id: MenuId.devices},
-          {id: MenuId.assets},
-          {id: MenuId.entity_views}
+          {id: MenuId.dashboards},
+          {
+            id: MenuId.alarms_center,
+            pages: [
+              {id: MenuId.alarms}
+            ]
+          }
         ]
       },
-      {id: MenuId.edge_instances},
       {
         id: MenuId.notifications_center,
         pages: [
           {id: MenuId.notification_inbox}
         ]
-      }
+      },
+      {
+        id: MenuId.asset_center,
+        pages: [
+          {
+            id: MenuId.entities,
+            pages: [
+              {id: MenuId.devices},
+              {id: MenuId.assets},
+              {id: MenuId.entity_views}
+            ]
+          }
+        ]
+      },
+      {id: MenuId.edge_instances}
     ]
   ]
 ]);
@@ -1002,8 +1220,8 @@ const defaultHomeSectionMap = new Map<Authority, HomeSectionReference[]>([
       {
         name: 'admin.system-settings',
         places: [MenuId.general, MenuId.mail_server,
-          MenuId.notification_settings, MenuId.security_settings, MenuId.oauth2, MenuId.domains,
-          MenuId.clients, MenuId.two_fa, MenuId.resources_library, MenuId.queues, MenuId.rule_chain_sync]
+          MenuId.notification_settings, MenuId.security_center, MenuId.oauth2, MenuId.domains,
+          MenuId.clients, MenuId.two_fa, MenuId.resources_library, MenuId.queues]
       }
     ]
   ],
@@ -1084,6 +1302,59 @@ export const buildUserMenu = (authState: AuthState): Array<MenuSection> => {
   return (references || []).map(ref => referenceToMenuSection(authState, ref)).filter(section => !!section);
 };
 
+/**
+ * 按后端菜单目录过滤硬编码菜单树，保持 Angular 与 Vue3 的展示/隐藏一致。
+ * menuInfo 为空时回退到默认菜单，避免无角色用户丢失全部入口。
+ *
+ * 后端只登记叶子菜单与部分目录，纯前端分组目录（如运营中心/权限中心）不在 tb_menu 中，
+ * 这类目录按子菜单是否可见决定显隐；已登记目录仍严格按 status 控制。
+ */
+export const applyBackendMenuVisibility = (sections: Array<MenuSection>,
+                                             menus: Array<{ menuId: string; status: number }>): Array<MenuSection> => {
+  const statusById = new Map(menus.map(menu => [menu.menuId, menu.status]));
+  if (!statusById.size) {
+    return sections;
+  }
+  const filterSections = (items: Array<MenuSection>): Array<MenuSection> => {
+    const result: Array<MenuSection> = [];
+    for (const section of items) {
+      const id = String(section.id);
+      const known = statusById.has(id);
+      if (known && statusById.get(id) !== 1) {
+        continue;
+      }
+      if (!known && section.type === 'link') {
+        continue;
+      }
+      const pages = section.pages ? filterSections(section.pages) : undefined;
+      if (section.type === 'toggle' && (!pages || pages.length === 0)) {
+        continue;
+      }
+      result.push({...section, pages});
+    }
+    return result;
+  };
+  return filterSections(sections);
+};
+
+// 角色管理只读页使用：按基础身份返回固定菜单树（不参与运行时权限过滤）
+export const buildMenuSectionsByAuthority = (authority: Authority): Array<MenuSection> => {
+  const references = defaultUserMenuMap.get(authority) || [];
+  return references.map(ref => referenceWithoutFilter(ref)).filter(section => !!section);
+};
+
+const referenceWithoutFilter = (reference: MenuReference): MenuSection | undefined => {
+  const section = menuSectionMap.get(reference.id);
+  if (!section) {
+    return undefined;
+  }
+  const result = deepClone(section);
+  if (reference.pages?.length) {
+    result.pages = reference.pages.map(page => referenceWithoutFilter(page)).filter(page => !!page);
+  }
+  return result;
+};
+
 export const buildUserHome = (authState: AuthState, availableMenuSections: MenuSection[]): Array<HomeSection> => {
   const references = defaultHomeSectionMap.get(authState.authUser.authority);
   return (references || []).map(ref =>
@@ -1125,8 +1396,25 @@ const filterMenuReference = (authState: AuthState, reference: MenuReference): bo
   }
 };
 
+const flattenMenuSections = (sections: MenuSection[]): MenuSection[] => {
+  const result: MenuSection[] = [];
+  for (const section of sections) {
+    result.push(section);
+    if (section.pages?.length) {
+      result.push(...flattenMenuSections(section.pages));
+    }
+  }
+  return result;
+};
+
 const homeReferenceToHomeSection = (availableMenuSections: MenuSection[], reference: HomeSectionReference): HomeSection | undefined => {
-  const places = reference.places.map(id => availableMenuSections.find(m => m.id === id)).filter(p => !!p);
+  // places 按 availableMenuSections 顺序（即 DB sortOrder）排序，而非硬编码顺序
+  // 菜单可能被收进目录（子页面），因此先拍平再查找
+  const flatSections = flattenMenuSections(availableMenuSections);
+  const places = reference.places
+    .map(id => flatSections.find(m => m.id === id))
+    .filter(p => !!p)
+    .sort((a, b) => flatSections.indexOf(a!) - flatSections.indexOf(b!));
   if (places.length) {
     return {
       name: reference.name,

@@ -1,0 +1,90 @@
+<div mat-dialog-title>
+  <span>{{ title | translate }}</span>
+  <span *ngIf="readOnly" class="rbac-readonly-hint">只读</span>
+</div>
+<div mat-dialog-content class="rbac-role-dialog">
+  <form [formGroup]="roleFormGroup">
+    <div fxLayout="row" fxLayoutGap="12px">
+      <mat-form-field appearance="outline" fxFlex>
+        <mat-label>{{ 'rbac.role-name' | translate }}</mat-label>
+        <input matInput formControlName="name" required>
+        <mat-error *ngIf="roleFormGroup.get('name').hasError('required')">{{ 'rbac.role-name-required' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" fxFlex>
+        <mat-label>{{ 'rbac.base-authority' | translate }}</mat-label>
+        <mat-select formControlName="baseAuthority">
+          <mat-option *ngFor="let authority of baseAuthorities" [value]="authority">
+            {{ authorityNames.get(authority) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" fxFlex="120px">
+        <mat-label>{{ 'rbac.status' | translate }}</mat-label>
+        <mat-select formControlName="status">
+          <mat-option [value]="1">{{ 'rbac.status-enabled' | translate }}</mat-option>
+          <mat-option [value]="0">{{ 'rbac.status-disabled' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" class="rbac-full-width">
+      <mat-label>{{ 'rbac.role-description' | translate }}</mat-label>
+      <textarea matInput formControlName="description" rows="2"></textarea>
+    </mat-form-field>
+  </form>
+  <mat-tab-group *ngIf="!isAdd || menuNodes.length" dynamicHeight>
+    <mat-tab label="{{ 'rbac.menu-permissions' | translate }}">
+      <div class="rbac-menu-tree" *ngIf="menuNodes.length; else menuLoading">
+        <ng-template #treeNodesTpl let-nodes let-level="level">
+          <div *ngFor="let node of nodes" class="rbac-menu-node">
+            <div class="node-row" [style.padding-left.px]="level * 24">
+              <mat-checkbox [checked]="isNodeChecked(node)"
+                            [indeterminate]="isNodeIndeterminate(node)"
+                            [disabled]="readOnly"
+                            (change)="toggleMenuNode(node, $event.checked)">
+              </mat-checkbox>
+              <mat-icon *ngIf="node.menu.menuType === folderType" class="node-icon">folder</mat-icon>
+              <mat-icon *ngIf="node.menu.menuType !== folderType" class="node-icon">description</mat-icon>
+              <span class="node-label">{{ node.label | translate }}</span>
+              <span class="node-path">{{ node.menu.path }}</span>
+            </div>
+            <ng-container *ngTemplateOutlet="treeNodesTpl; context: {$implicit: node.children, level: level + 1}"></ng-container>
+          </div>
+        </ng-template>
+        <ng-container *ngTemplateOutlet="treeNodesTpl; context: {$implicit: menuNodes, level: 0}"></ng-container>
+      </div>
+      <ng-template #menuLoading>
+        <div class="rbac-empty-hint">{{ 'rbac.no-menus-text' | translate }}</div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="{{ 'rbac.operation-permissions' | translate }}">
+      <div class="rbac-matrix-actions" *ngIf="!readOnly">
+        <button mat-stroked-button color="warn" (click)="clearAllPermissions()">{{ 'rbac.clear-all' | translate }}</button>
+      </div>
+      <div class="rbac-matrix-wrap">
+        <table class="rbac-matrix">
+          <thead>
+          <tr>
+            <th class="resource-col">{{ 'rbac.resource' | translate }}</th>
+            <th *ngFor="let op of operations" class="operation-col">
+              <span [matTooltip]="op">{{ operationNames.get(op) }}</span>
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let res of resources">
+            <td class="resource-col">{{ resourceNames.get(res) }}</td>
+            <td *ngFor="let op of operations" class="operation-col">
+              <mat-checkbox [checked]="hasPermission(res, op)" [disabled]="readOnly"
+                            (change)="setPermission(res, op, $event.checked)">
+              </mat-checkbox>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+<div mat-dialog-actions class="rbac-dialog-actions">
+  <button mat-button color="primary" type="button" (click)="cancel()" cdkFocusInitial>{{ 'action.cancel' | translate }}</button>
+</div>

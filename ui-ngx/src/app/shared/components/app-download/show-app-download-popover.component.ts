@@ -19,6 +19,7 @@ import { TbPopoverComponent } from '@shared/components/popover.component';
 import { AndroidAppDisplay } from '@shared/models/android-app.models';
 
 @Component({
+  standalone: false,
   selector: 'tb-show-app-download-popover',
   templateUrl: './show-app-download-popover.component.html',
   styleUrls: ['./show-app-download-popover.component.scss']

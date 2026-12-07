@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { inject, NgModule } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn, Router, RouterModule, RouterStateSnapshot, Routes } from '@angular/router';
 
@@ -47,7 +33,6 @@ import { MenuId } from '@core/services/menu.models';
 import { catchError } from 'rxjs/operators';
 import { JsLibraryTableConfigResolver } from '@home/pages/admin/resource/js-library-table-config.resolver';
 import { TrendzSettingsComponent } from '@home/pages/admin/trendz-settings.component';
-import { RuleChainSyncComponent } from '@home/pages/admin/rule-chain-sync.component';
 import { aiModelRoutes } from '@home/pages/ai-model/ai-model-routing.module';
 
 export const scadaSymbolResolver: ResolveFn<ScadaSymbolData> =
@@ -250,6 +235,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN],
           title: 'admin.general-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.general
           }
@@ -262,6 +248,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN],
           title: 'admin.outgoing-mail-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.mail_server
           }
@@ -274,6 +261,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.SYS_ADMIN, Authority.TENANT_ADMIN],
           title: 'admin.notifications-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.notification_settings
           }
@@ -292,7 +280,8 @@ const routes: Routes = [
             component: EntitiesTableComponent,
             data: {
               auth: [Authority.SYS_ADMIN],
-              title: 'admin.queues'
+              title: 'admin.queues',
+              hideTabs: true
             },
             resolve: {
               entitiesTableConfig: QueuesTableConfigResolver
@@ -323,6 +312,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.home-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.home_settings
           }
@@ -335,6 +325,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.repository-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.repository_settings
           }
@@ -347,6 +338,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.auto-commit-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.auto_commit_settings
           }
@@ -359,19 +351,9 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           title: 'admin.trendz-settings',
+          hideTabs: true,
           breadcrumb: {
             menuId: MenuId.trendz_settings
-          }
-        }
-      },
-      {
-        path: 'rule-chain-sync',
-        component: RuleChainSyncComponent,
-        data: {
-          auth: [Authority.SYS_ADMIN],
-          title: 'admin.rule-chain-sync',
-          breadcrumb: {
-            menuId: MenuId.rule_chain_sync
           }
         }
       },
@@ -408,7 +390,7 @@ const routes: Routes = [
     data: {
       auth: [Authority.SYS_ADMIN, Authority.TENANT_ADMIN],
       breadcrumb: {
-        menuId: MenuId.security_settings
+        menuId: MenuId.security_center
       }
     },
     children: [

@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import {
   ChangeDetectorRef,
   Component,
@@ -71,10 +57,11 @@ import { UnitService } from '@core/services/unit.service';
 import ITooltipsterInstance = JQueryTooltipster.ITooltipsterInstance;
 
 @Component({
-  selector: 'tb-liquid-level-widget',
-  templateUrl: './liquid-level-widget.component.html',
-  styleUrls: ['./liquid-level-widget.component.scss'],
-  encapsulation: ViewEncapsulation.None
+    selector: 'tb-liquid-level-widget',
+    templateUrl: './liquid-level-widget.component.html',
+    styleUrls: ['./liquid-level-widget.component.scss'],
+    encapsulation: ViewEncapsulation.None,
+    standalone: false
 })
 export class LiquidLevelWidgetComponent implements OnInit {
 
@@ -510,11 +497,9 @@ export class LiquidLevelWidgetComponent implements OnInit {
     let content: string;
     let container: JQuery<HTMLElement>;
     const jQueryContainerElement = $(this.liquidLevelContent.nativeElement);
-    let value = 'N/A';
-
+    let value: number | string = 'N/A';
     if (isNumeric(data)) {
-      value = this.widgetUnitsConvertor(convertLiters(this.convertOutputData(percentage), this.widgetUnits as CapacityUnits, ConversionType.from))
-          .toFixed(this.settings.decimals || 0);
+      value = +this.widgetUnitsConvertor(convertLiters(this.convertOutputData(percentage), this.widgetUnits as CapacityUnits, ConversionType.from)).toFixed(this.ctx.widgetConfig.decimals || 0);
     }
     this.valueColor.update(value);
     const valueTextStyle = cssTextFromInlineStyle({...inlineTextStyle(this.settings.valueFont),
@@ -528,10 +513,9 @@ export class LiquidLevelWidgetComponent implements OnInit {
       let volume: number | string;
       if (this.widgetUnits !== CapacityUnits.percent) {
         const volumeInLiters: number = convertLiters(this.volume, this.volumeUnits as CapacityUnits, ConversionType.to);
-        volume = this.widgetUnitsConvertor(convertLiters(volumeInLiters, this.widgetUnits as CapacityUnits, ConversionType.from))
-          .toFixed(this.settings.decimals || 0);
+        volume = +this.widgetUnitsConvertor(convertLiters(volumeInLiters, this.widgetUnits as CapacityUnits, ConversionType.from)).toFixed(this.ctx.widgetConfig.decimals || 0);
       } else {
-        volume = this.widgetUnitsConvertor(this.volume).toFixed(this.settings.decimals || 0);
+        volume = +this.widgetUnitsConvertor(this.volume).toFixed(this.ctx.widgetConfig.decimals || 0);
       }
 
       const volumeTextStyle = cssTextFromInlineStyle({...inlineTextStyle(this.settings.volumeFont),

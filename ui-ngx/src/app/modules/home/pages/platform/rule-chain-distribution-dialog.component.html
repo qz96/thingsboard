@@ -1,0 +1,102 @@
+<!--
+
+    Copyright © 2016-2025 The Thingsboard Authors
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<h2 mat-dialog-title>分发规则链</h2>
+<mat-dialog-content class="distribution-content">
+  <div class="source-block">
+    <div class="source-name">{{ data.ruleChain.name }}</div>
+    <div class="source-meta">
+      <span>来源区域：{{ data.ruleChain.tenantTitle || data.ruleChain.tenantId }}</span>
+      <span>类型：{{ data.ruleChain.type || 'CORE' }}</span>
+      <span>节点数：{{ data.ruleChain.nodeCount }}</span>
+    </div>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="checking"></mat-progress-bar>
+
+  <div class="check-block" *ngIf="!checking && checkResult">
+    <div class="check-row" [class.ok]="checkResult.selfContained" [class.error]="!checkResult.selfContained">
+      <mat-icon>{{ checkResult.selfContained ? 'check_circle' : 'error' }}</mat-icon>
+      <span *ngIf="checkResult.selfContained">自包含检测通过，可以安全分发到其他区域</span>
+      <span *ngIf="!checkResult.selfContained">存在外部引用，无法分发，请先在本区域内修复</span>
+    </div>
+    <ul class="violations" *ngIf="checkResult.violations?.length">
+      <li *ngFor="let violation of checkResult.violations">{{ violation }}</li>
+    </ul>
+  </div>
+
+  <div class="form-block">
+    <div class="block-title">目标区域</div>
+    <div class="region-grid">
+      <mat-checkbox *ngFor="let region of targetRegions; trackBy: trackByTenant"
+                    [checked]="isTargetSelected(region.tenantId)"
+                    (change)="toggleTarget(region.tenantId, $event.checked)">
+        {{ region.title || region.tenantId }}
+      </mat-checkbox>
+      <div class="region-empty" *ngIf="!targetRegions.length">暂无其他区域可选</div>
+    </div>
+
+    <div class="strategy-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="strategy-field">
+        <mat-label>目标已存在同名链</mat-label>
+        <mat-select [(ngModel)]="existingTargetStrategy">
+          <mat-option *ngFor="let item of strategies" [value]="item.value">{{ item.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="strategy-field">
+        <mat-label>目标区域缺失时</mat-label>
+        <mat-select [(ngModel)]="missingTargetStrategy">
+          <mat-option *ngFor="let item of missingStrategies" [value]="item.value">{{ item.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="result-block" *ngIf="result">
+    <div class="block-title">分发结果</div>
+    <div class="result-summary">
+      <span>目标 {{ result.totalTenants }}</span>
+      <span class="ok">新建 {{ result.created || 0 }}</span>
+      <span class="ok">更新 {{ result.updated || 0 }}</span>
+      <span>跳过 {{ result.skipped || 0 }}</span>
+      <span class="error">失败 {{ result.failed || 0 }}</span>
+    </div>
+    <table class="result-table" *ngIf="result.tenants?.length">
+      <thead>
+        <tr>
+          <th>区域</th>
+          <th>状态</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of result.tenants">
+          <td>{{ item.tenantName || item.tenantId }}</td>
+          <td [class]="'status-' + statusClass(item.status)">{{ statusLabel(item.status) }}</td>
+          <td>{{ item.message || '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">关闭</button>
+  <button mat-stroked-button color="primary" type="button"
+          [disabled]="!canExecute" (click)="run(true)">试运行</button>
+  <button mat-raised-button color="primary" type="button"
+          [disabled]="!canExecute" (click)="run(false)">执行分发</button>
+</mat-dialog-actions>

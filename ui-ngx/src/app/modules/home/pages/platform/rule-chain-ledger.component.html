@@ -1,0 +1,116 @@
+<!--
+
+    Copyright © 2016-2025 The Thingsboard Authors
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div class="tb-ledger">
+  <div class="ledger-header">
+    <div class="ledger-title">规则链台账</div>
+    <span class="flex-1"></span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-region">
+      <mat-label>区域</mat-label>
+      <mat-select [(ngModel)]="selectedTenantId" (ngModelChange)="onRegionChange()">
+        <mat-option [value]="null">全部区域</mat-option>
+        <mat-option *ngFor="let region of regions" [value]="region.tenantId">
+          {{ region.title }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-type">
+      <mat-label>类型</mat-label>
+      <mat-select [(ngModel)]="ruleChainType" (ngModelChange)="onFilterChange()">
+        <mat-option value="CORE">CORE</mat-option>
+        <mat-option value="EDGE">EDGE</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-root">
+      <mat-label>是否根链</mat-label>
+      <mat-select [(ngModel)]="root" (ngModelChange)="onFilterChange()" placeholder="全部">
+        <mat-option [value]="null">全部</mat-option>
+        <mat-option [value]="true">根链</mat-option>
+        <mat-option [value]="false">非根链</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-search">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [ngModel]="textSearch" (ngModelChange)="onSearch($event)"
+             placeholder="搜索名称或描述">
+    </mat-form-field>
+  </div>
+
+  <div class="table-wrapper">
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+    <table mat-table [dataSource]="chains" matSort (matSortChange)="onSortChange($event)" class="ledger-table">
+      <ng-container matColumnDef="tenantTitle">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="tenantTitle">区域</th>
+        <td mat-cell *matCellDef="let chain">{{ chain.tenantTitle || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="name">名称</th>
+        <td mat-cell *matCellDef="let chain">{{ chain.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="type">类型</th>
+        <td mat-cell *matCellDef="let chain">{{ chain.type || 'CORE' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="root">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="root">根链</th>
+        <td mat-cell *matCellDef="let chain">
+          <span class="chip" *ngIf="chain.root">根链</span>
+          <span *ngIf="!chain.root">—</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="nodeCount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="nodeCount">节点数</th>
+        <td mat-cell *matCellDef="let chain">{{ chain.nodeCount }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>描述</th>
+        <td mat-cell *matCellDef="let chain" [title]="chain.description || ''">
+          {{ chain.description || '—' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdTime">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="createdTime">创建时间</th>
+        <td mat-cell *matCellDef="let chain">{{ formatTime(chain.createdTime) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let chain" class="actions-cell">
+          <button mat-stroked-button color="primary" type="button" (click)="distribute(chain)">
+            分发
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns; trackBy: trackByChain"></tr>
+    </table>
+    <div class="table-empty" *ngIf="!chains.length && !loading">暂无规则链</div>
+    <mat-paginator [length]="totalElements"
+                   [pageSize]="pageSize"
+                   [pageIndex]="pageIndex"
+                   [pageSizeOptions]="[10, 20, 50]"
+                   (page)="onPageChange($event)">
+    </mat-paginator>
+  </div>
+</div>

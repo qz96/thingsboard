@@ -25,7 +25,7 @@ import {
 } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MatButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { TbPopoverService } from '@shared/components/popover.service';
 import { AndroidAppService } from '@core/http/android-app.service';
 import { AndroidAppDisplay } from '@shared/models/android-app.models';
@@ -36,6 +36,7 @@ import { ShowAppDownloadPopoverComponent } from '@shared/components/app-download
  * 配置了多条展示时可在面板内切换。未配置任何展示项时整个按钮隐藏。
  */
 @Component({
+  standalone: false,
   selector: 'tb-app-download-bell',
   templateUrl: './app-download-bell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -67,7 +68,7 @@ export class AppDownloadBellComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  showAppDownload($event: Event, appDownloadButton: MatButton): void {
+  showAppDownload($event: Event, appDownloadButton: MatIconButton): void {
     if ($event) {
       $event.stopPropagation();
     }

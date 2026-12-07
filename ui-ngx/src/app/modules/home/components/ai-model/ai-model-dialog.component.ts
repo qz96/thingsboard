@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { Component, Inject } from '@angular/core';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { Store } from '@ngrx/store';
@@ -43,12 +29,14 @@ import { TranslateService } from '@ngx-translate/core';
 export interface AIModelDialogData {
   AIModel?: AiModel;
   isAdd?: boolean;
+  name?: string;
 }
 
 @Component({
-  selector: 'tb-ai-model-dialog',
-  templateUrl: './ai-model-dialog.component.html',
-  styleUrls: ['./ai-model-dialog.component.scss']
+    selector: 'tb-ai-model-dialog',
+    templateUrl: './ai-model-dialog.component.html',
+    styleUrls: ['./ai-model-dialog.component.scss'],
+    standalone: false
 })
 export class AIModelDialogComponent extends DialogComponent<AIModelDialogComponent, AiModel> {
 
@@ -128,6 +116,10 @@ export class AIModelDialogComponent extends DialogComponent<AIModelDialogCompone
         contextLength: [this.data.AIModel ? this.data.AIModel.configuration?.contextLength : null]
       })
     });
+
+    if (this.data.name) {
+      this.aiModelForms.get('name').patchValue(this.data.name, {emitEvent: false});
+    }
 
     this.aiModelForms.get('configuration.provider').valueChanges.pipe(
       takeUntilDestroyed()

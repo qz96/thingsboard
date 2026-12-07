@@ -1,19 +1,5 @@
-///
-/// Copyright © 2016-2025 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
+// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
+// SPDX-License-Identifier: Apache-2.0
 import { Injectable } from '@angular/core';
 
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
@@ -45,6 +31,7 @@ import {
   ActivationLinkDialogComponent,
   ActivationLinkDialogData
 } from '@modules/home/pages/user/activation-link-dialog.component';
+import { UserRolesDialogComponent, UserRolesDialogData } from '@home/components/rbac/user-roles-dialog.component';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { TenantService } from '@app/core/http/tenant.service';
@@ -152,12 +139,31 @@ export class UsersTableConfigResolver  {
         }
       );
     }
+    // RBAC 配置化：分配角色（仅系统管理员/租户管理员可操作，目标用户非 SYS_ADMIN 或当前用户为 SYS_ADMIN）
+    if (auth.userDetails && (auth.userDetails.authority === Authority.SYS_ADMIN ||
+        auth.userDetails.authority === Authority.TENANT_ADMIN)) {
+      this.config.cellActionDescriptors.push(
+        {
+          name: this.translate.instant('rbac.assign-user-roles'),
+          icon: 'admin_panel_settings',
+          isEnabled: (entity) => entity && (entity.authority !== Authority.SYS_ADMIN ||
+            auth.userDetails.authority === Authority.SYS_ADMIN),
+          onAction: ($event, entity) => this.assignUserRoles($event, entity)
+        }
+      );
+    }
   }
 
   saveUser(user: User): Observable<User> {
     user.tenantId = new TenantId(this.tenantId);
     user.customerId = new CustomerId(this.customerId);
     user.authority = this.authority;
+    if (!user.additionalInfo.lang) {
+      delete user.additionalInfo.lang;
+    }
+    if (!user.additionalInfo.unitSystem) {
+      delete user.additionalInfo.unitSystem;
+    }
     return this.userService.saveUser(user);
   }
 
@@ -187,6 +193,19 @@ export class UsersTableConfigResolver  {
       $event.stopPropagation();
     }
     this.authService.loginAsUser(user.id.id).subscribe();
+  }
+
+  assignUserRoles($event: Event, user: User) {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    this.dialog.open<UserRolesDialogComponent, UserRolesDialogData, void>(UserRolesDialogComponent, {
+      disableClose: true,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {
+        user
+      }
+    }).afterClosed().subscribe();
   }
 
   displayActivationLink($event: Event, user: User) {

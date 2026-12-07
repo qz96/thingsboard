@@ -29,6 +29,7 @@ import {
 } from '@shared/models/android-app.models';
 
 @Component({
+  standalone: false,
   selector: 'tb-android-app-version',
   templateUrl: './android-app-version.component.html',
   styleUrls: ['./android-app-version.component.scss']

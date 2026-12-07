@@ -19,6 +19,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { Authority } from '@shared/models/authority.enum';
 import { MenuId } from '@core/services/menu.models';
 import { PlatformDevicesComponent } from '@home/pages/platform/platform-devices.component';
+import { RuleChainLedgerComponent } from '@home/pages/platform/rule-chain-ledger.component';
+import { CalculatedFieldLedgerComponent } from '@home/pages/platform/calculated-field-ledger.component';
 
 export const platformDeviceRoutes: Routes = [
   {
@@ -30,6 +32,28 @@ export const platformDeviceRoutes: Routes = [
       },
       auth: [Authority.SYS_ADMIN],
       title: 'platform.platform-devices'
+    }
+  },
+  {
+    path: 'ruleChainsLedger',
+    component: RuleChainLedgerComponent,
+    data: {
+      breadcrumb: {
+        menuId: MenuId.rule_chain_ledger
+      },
+      auth: [Authority.SYS_ADMIN],
+      title: '规则链台账'
+    }
+  },
+  {
+    path: 'calculatedFieldsLedger',
+    component: CalculatedFieldLedgerComponent,
+    data: {
+      breadcrumb: {
+        menuId: MenuId.calculated_field_ledger
+      },
+      auth: [Authority.SYS_ADMIN],
+      title: '计算字段台账'
     }
   }
 ];

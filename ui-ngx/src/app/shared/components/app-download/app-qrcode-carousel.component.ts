@@ -35,6 +35,7 @@ export interface AppQrcodeCard {
  * 若配置了多条（sortOrder 升序），可循环切换。
  */
 @Component({
+  standalone: false,
   selector: 'tb-app-qrcode-carousel',
   templateUrl: './app-qrcode-carousel.component.html',
   styleUrls: ['./app-qrcode-carousel.component.scss'],
