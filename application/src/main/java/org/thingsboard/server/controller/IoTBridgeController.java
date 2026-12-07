@@ -87,8 +87,27 @@ public class IoTBridgeController {
         body.put("tenantId", tenant.getId().getId().toString());
         body.put("tenantTitle", tenant.getTitle());
         body.put("email", user.getEmail());
+        // 供排水平台使用的登录用户名（与 email 同值，语义更明确）
+        body.put("loginName", user.getEmail());
         body.put("authority", user.getAuthority().name());
         body.put("created", result.created());
+        return new ResponseEntity<>(body, HttpStatus.OK);
+    }
+
+    /**
+     * 只读获取账号登录用户名，供排水平台展示/核对；不会创建租户或账号。
+     */
+    @PostMapping("/login-name")
+    public ResponseEntity<?> loginName(@RequestBody ExchangeRequest request) throws ThingsboardException {
+        if (request == null || request.getAssertion() == null) {
+            throw new ThingsboardException("Missing assertion", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        Claims claims = assertionVerifier.verify(request.getAssertion());
+        IoTProvisionService.LoginNameResult result = provisionService.resolveLoginName(claims);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("loginName", result.loginName());
+        body.put("exists", result.exists());
         return new ResponseEntity<>(body, HttpStatus.OK);
     }
 

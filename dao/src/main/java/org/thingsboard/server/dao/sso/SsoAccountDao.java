@@ -60,25 +60,29 @@ public class SsoAccountDao {
     @Transactional
     public void upsert(String waterUserId, String projectId, UUID tbUserId, String role) {
         long now = System.currentTimeMillis();
-        int updated = em.createNativeQuery(
-                        "UPDATE tb_sso_account SET role = :role, synced_time = :now " +
-                                "WHERE water_user_id = :waterUserId AND project_id = :projectId")
-                .setParameter("role", role)
-                .setParameter("now", now)
+        // 单条原子语句，避免“先查再插”在并发/多实例下撞主键
+        em.createNativeQuery(
+                        "INSERT INTO tb_sso_account (water_user_id, project_id, tb_user_id, role, created_time, synced_time) " +
+                                "VALUES (:waterUserId, :projectId, :tbUserId, :role, :now, :now) " +
+                                "ON CONFLICT (water_user_id, project_id) " +
+                                "DO UPDATE SET role = EXCLUDED.role, synced_time = EXCLUDED.synced_time")
                 .setParameter("waterUserId", waterUserId)
                 .setParameter("projectId", projectId)
+                .setParameter("tbUserId", tbUserId)
+                .setParameter("role", role)
+                .setParameter("now", now)
                 .executeUpdate();
-        if (updated == 0) {
-            em.createNativeQuery(
-                            "INSERT INTO tb_sso_account (water_user_id, project_id, tb_user_id, role, created_time, synced_time) " +
-                                    "VALUES (:waterUserId, :projectId, :tbUserId, :role, :now, :now)")
-                    .setParameter("waterUserId", waterUserId)
-                    .setParameter("projectId", projectId)
-                    .setParameter("tbUserId", tbUserId)
-                    .setParameter("role", role)
-                    .setParameter("now", now)
-                    .executeUpdate();
-        }
+    }
+
+    /**
+     * 查找某个平台账号已绑定的水务用户 ID（用于识别“同一邮箱被不同水账号占用”）。
+     */
+    public String findWaterUserIdByTbUserId(UUID tbUserId) {
+        List<?> rows = em.createNativeQuery(
+                        "SELECT water_user_id FROM tb_sso_account WHERE tb_user_id = :tbUserId LIMIT 1")
+                .setParameter("tbUserId", tbUserId)
+                .getResultList();
+        return rows.isEmpty() ? null : (String) rows.get(0);
     }
 
     public UUID findTenantIdByProjectId(String projectId) {

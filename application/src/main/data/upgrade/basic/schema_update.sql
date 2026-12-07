@@ -69,3 +69,13 @@ DROP TABLE IF EXISTS calculated_field_link;
 ANALYZE calculated_field;
 
 -- REMOVAL OF CALCULATED FIELD LINKS PERSISTENCE END
+
+-- SSO ONE TENANT PER WATER PROJECT START
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_water_project_id
+    ON tenant ((additional_info::jsonb ->> 'waterProjectId'))
+    WHERE additional_info IS NOT NULL
+      AND NULLIF(additional_info, '') IS NOT NULL
+      AND (additional_info::jsonb ->> 'waterProjectId') IS NOT NULL;
+
+-- SSO ONE TENANT PER WATER PROJECT END

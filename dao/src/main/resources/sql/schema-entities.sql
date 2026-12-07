@@ -478,6 +478,13 @@ CREATE TABLE IF NOT EXISTS tenant (
     CONSTRAINT fk_tenant_profile FOREIGN KEY (tenant_profile_id) REFERENCES tenant_profile(id)
 );
 
+-- One tenant per water project: SSO bridge idempotency key
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_water_project_id
+    ON tenant ((additional_info::jsonb ->> 'waterProjectId'))
+    WHERE additional_info IS NOT NULL
+      AND NULLIF(additional_info, '') IS NOT NULL
+      AND (additional_info::jsonb ->> 'waterProjectId') IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS user_credentials (
     id uuid NOT NULL CONSTRAINT user_credentials_pkey PRIMARY KEY,
     created_time bigint NOT NULL,

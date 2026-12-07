@@ -74,6 +74,8 @@ public class IoTProvisionService {
 
     private static final String LOGIN_PREFIX = "sso-";
     private static final String LOGIN_DOMAIN_SUFFIX = ".iot";
+    /** SSO 账号首次开通时使用的统一初始密码，用户登录后可通过“修改密码”自行更改。 */
+    private static final String SSO_DEFAULT_PASSWORD = "VPQwjz159";
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
     private static final Pattern UNSAFE_CHARS = Pattern.compile("[^a-z0-9-]");
 
@@ -114,7 +116,7 @@ public class IoTProvisionService {
 
         Tenant tenant = resolveTenant(projectId, projectName != null ? projectName : userName, claims);
 
-        // 1. Existing mapping -> sync role only
+        // 1. Existing mapping -> sync login email and role
         UUID mappedUserId = ssoAccountDao.findUserId(waterUserId, projectId);
         if (mappedUserId != null) {
             User existing = userService.findUserById(tenant.getId(), new UserId(mappedUserId));
@@ -122,21 +124,33 @@ public class IoTProvisionService {
                 throw new ThingsboardException("SSO mapping points to a missing account [" + mappedUserId + "]",
                         ThingsboardErrorCode.GENERAL);
             }
+            syncEmail(tenant.getId(), existing, waterLogin);
             syncRole(tenant, existing, targetAuthority, projectId, roles, waterUserId);
             ssoAccountDao.upsert(waterUserId, projectId, existing.getId().getId(), currentAuthority(existing).name());
             return new ProvisionResult(existing, tenant, false);
         }
 
         // 2. Account exists but mapping is missing (e.g. the mapping table was rebuilt) -> adopt it
-        String email = buildAccountLogin(waterUserId, projectId);
-        UUID existingByEmail = ssoAccountDao.findUserIdByEmail(email);
+        String email = buildAccountLogin(waterLogin, waterUserId, projectId);
+        UUID existingByEmail = ssoAccountDao.findUserIdByEmail(email.toLowerCase(Locale.ROOT));
+        if (existingByEmail == null && waterLogin != null) {
+            // 兼容本次改造前按 sso-{waterUserId}@{projectId}.iot 创建的历史账号
+            existingByEmail = ssoAccountDao.findUserIdByEmail(buildLegacyAccountLogin(waterUserId, projectId));
+        }
         if (existingByEmail != null) {
             User existing = userService.findUserById(tenant.getId(), new UserId(existingByEmail));
             if (existing == null) {
-                throw new ThingsboardException("Account [" + email + "] belongs to another tenant",
+                throw new ThingsboardException("同一邮箱只属于一个项目：" + email,
+                        ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+            }
+            String mappedWaterUserId = ssoAccountDao.findWaterUserIdByTbUserId(existing.getId().getId());
+            if (mappedWaterUserId != null && !mappedWaterUserId.equals(waterUserId)) {
+                // 同一邮箱在同一项目下已被另一个水务账号占用，避免撞 tb_sso_account 的 tb_user_id 唯一约束
+                throw new ThingsboardException("同一邮箱只属于一个账号：" + email,
                         ThingsboardErrorCode.BAD_REQUEST_PARAMS);
             }
             ssoAccountDao.upsert(waterUserId, projectId, existing.getId().getId(), currentAuthority(existing).name());
+            syncEmail(tenant.getId(), existing, waterLogin);
             syncRole(tenant, existing, targetAuthority, projectId, roles, waterUserId);
             return new ProvisionResult(existing, tenant, false);
         }
@@ -155,14 +169,76 @@ public class IoTProvisionService {
         putIfPresent(info, WATER_ORG_ID, readTopClaim(claims, WATER_ORG_ID));
         putIfPresent(info, WATER_AREA_ID, readTopClaim(claims, WATER_AREA_ID));
         user.setAdditionalInfo(info);
-        user = userService.saveUser(tenant.getId(), user);
+        try {
+            user = userService.saveUser(tenant.getId(), user);
+        } catch (Exception e) {
+            // 多实例并发首次开户：另一实例可能已创建同邮箱账号，回查并复用以保证收敛
+            UUID existingId = ssoAccountDao.findUserIdByEmail(email.toLowerCase(Locale.ROOT));
+            if (existingId != null) {
+                User existing = userService.findUserById(tenant.getId(), new UserId(existingId));
+                if (existing != null) {
+                    String mappedWaterUserId = ssoAccountDao.findWaterUserIdByTbUserId(existing.getId().getId());
+                    if (mappedWaterUserId != null && !mappedWaterUserId.equals(waterUserId)) {
+                        throw new ThingsboardException("同一邮箱只属于一个账号：" + email,
+                                ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+                    }
+                    ssoAccountDao.upsert(waterUserId, projectId, existing.getId().getId(), targetAuthority.name());
+                    syncEmail(tenant.getId(), existing, waterLogin);
+                    syncRole(tenant, existing, targetAuthority, projectId, roles, waterUserId);
+                    log.info("[SSO] Account [{}] was created concurrently, reusing it", email);
+                    return new ProvisionResult(existing, tenant, false);
+                }
+            }
+            throw e;
+        }
 
         ssoAccountDao.upsert(waterUserId, projectId, user.getId().getId(), targetAuthority.name());
-        activateCredentials(tenant.getId(), user, waterUserId);
+        activateCredentials(tenant.getId(), user);
 
         log.info("[SSO] Created account [{}] as {} in project [{}] (tenant [{}])",
                 email, targetAuthority, projectId, tenant.getTitle());
         return new ProvisionResult(user, tenant, true);
+    }
+
+    /**
+     * 只读解析排水平台账号在物联网平台的登录用户名，不开户、不改任何数据。
+     * 已开通账号返回真实邮箱；未开通时返回按规则将要使用的登录名。
+     */
+    public LoginNameResult resolveLoginName(Claims claims) throws ThingsboardException {
+        String waterUserId = trimToNull(claims.getSubject());
+        String projectId = trimToNull(readTopClaim(claims, "projectId"));
+        String waterLogin = trimToNull(readProfileClaim(claims, "login"));
+        if (waterUserId == null) {
+            throw new ThingsboardException("Assertion subject (water user id) is missing", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        if (projectId == null) {
+            throw new ThingsboardException("Assertion projectId is missing", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        if (waterLogin != null && !EMAIL_PATTERN.matcher(waterLogin).matches()) {
+            throw new ThingsboardException("Assertion profile.login is invalid", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+
+        UUID tenantId = ssoAccountDao.findTenantIdByProjectId(projectId);
+        UUID mappedUserId = ssoAccountDao.findUserId(waterUserId, projectId);
+        if (mappedUserId != null && tenantId != null) {
+            User user = userService.findUserById(new TenantId(tenantId), new UserId(mappedUserId));
+            if (user != null) {
+                return new LoginNameResult(user.getEmail(), true);
+            }
+        }
+
+        String loginName = buildAccountLogin(waterLogin, waterUserId, projectId);
+        boolean exists = false;
+        if (tenantId != null) {
+            UUID existingUserId = ssoAccountDao.findUserIdByEmail(loginName.toLowerCase(Locale.ROOT));
+            if (existingUserId == null && waterLogin != null) {
+                existingUserId = ssoAccountDao.findUserIdByEmail(buildLegacyAccountLogin(waterUserId, projectId));
+            }
+            if (existingUserId != null) {
+                exists = userService.findUserById(new TenantId(tenantId), new UserId(existingUserId)) != null;
+            }
+        }
+        return new LoginNameResult(loginName, exists);
     }
 
     private Tenant resolveTenant(String projectId, String title, Claims claims) {
@@ -180,7 +256,21 @@ public class IoTProvisionService {
         putIfPresent(info, WATER_ORG_ID, readTopClaim(claims, WATER_ORG_ID));
         putIfPresent(info, WATER_AREA_ID, readTopClaim(claims, WATER_AREA_ID));
         tenant.setAdditionalInfo(info);
-        tenant = tenantService.saveTenant(tenant);
+        try {
+            tenant = tenantService.saveTenant(tenant);
+        } catch (Exception e) {
+            // 多实例并发首次开户时，另一实例可能已创建同一 projectId 的租户：回查并复用
+            UUID existingId = ssoAccountDao.findTenantIdByProjectId(projectId);
+            if (existingId != null) {
+                Tenant existing = tenantService.findTenantById(new TenantId(existingId));
+                if (existing != null) {
+                    log.info("[SSO] Tenant for project [{}] was created concurrently, reusing [{}]",
+                            projectId, existing.getTitle());
+                    return existing;
+                }
+            }
+            throw e;
+        }
         log.info("[SSO] Created tenant [{}] for project [{}]", tenant.getTitle(), projectId);
         return tenant;
     }
@@ -215,25 +305,55 @@ public class IoTProvisionService {
                 user.getEmail(), projectId, current, targetAuthority);
     }
 
-    private void activateCredentials(TenantId tenantId, User user, String waterUserId) {
+    /**
+     * 把改造前自动生成的 {@code sso-...@....iot} 登录名迁移为排水平台的 waterEmail。
+     * 仅迁移自动生成的登录名，不覆盖人工维护的邮箱；若目标邮箱已被其他账号占用则保留原登录名。
+     */
+    private void syncEmail(TenantId tenantId, User user, String waterEmail) {
+        if (waterEmail == null || waterEmail.isBlank() || waterEmail.equalsIgnoreCase(user.getEmail())) {
+            return;
+        }
+        String current = user.getEmail() != null ? user.getEmail() : "";
+        if (!current.startsWith(LOGIN_PREFIX) || !current.endsWith(LOGIN_DOMAIN_SUFFIX)) {
+            return;
+        }
+        UUID owner = ssoAccountDao.findUserIdByEmail(waterEmail.toLowerCase(Locale.ROOT));
+        if (owner != null && !owner.equals(user.getId().getId())) {
+            log.warn("[SSO] Cannot switch login of [{}] to water email [{}]: the email is already used by another account",
+                    current, waterEmail);
+            return;
+        }
+        user.setEmail(waterEmail);
+        userService.saveUser(tenantId, user);
+        log.info("[SSO] Login of account [{}] switched to water email [{}]", current, waterEmail);
+    }
+
+    private void activateCredentials(TenantId tenantId, User user) {
         try {
             UserCredentials credentials = userService.findUserCredentialsByUserId(tenantId, user.getId());
             if (credentials == null) {
                 return;
             }
-            // SSO accounts never log in with a password; use a random one to keep credentials valid but unknown.
-            String rawPassword = UUID.randomUUID() + "$" + waterUserId;
-            userService.activateUserCredentials(tenantId, credentials.getActivateToken(), passwordEncoder.encode(rawPassword));
+            // SSO 账号首次开通时统一使用初始密码，用户后续可通过“修改密码”功能自行修改。
+            userService.activateUserCredentials(tenantId, credentials.getActivateToken(),
+                    passwordEncoder.encode(SSO_DEFAULT_PASSWORD));
         } catch (Exception e) {
             log.warn("[SSO] Failed to activate credentials for [{}]: {}", user.getEmail(), e.getMessage());
         }
     }
 
     /**
-     * Builds a stable login which is decoupled from the real email address, so that changing the email in the
-     * water platform never creates a duplicate account.
+     * 同步创建账号时生成登录名：优先使用排水平台断言中的 {@code profile.login}（waterEmail），
+     * 没有时才回退到与真实邮箱解耦的 {@code sso-{waterUserId}@{projectId}.iot}。
      */
-    static String buildAccountLogin(String waterUserId, String projectId) {
+    static String buildAccountLogin(String waterEmail, String waterUserId, String projectId) {
+        if (waterEmail != null && !waterEmail.isBlank()) {
+            return waterEmail;
+        }
+        return buildLegacyAccountLogin(waterUserId, projectId);
+    }
+
+    static String buildLegacyAccountLogin(String waterUserId, String projectId) {
         String code = sanitize(projectId);
         if (code.isEmpty()) {
             code = "project";
@@ -315,6 +435,9 @@ public class IoTProvisionService {
     }
 
     public record ProvisionResult(User user, Tenant tenant, boolean created) {
+    }
+
+    public record LoginNameResult(String loginName, boolean exists) {
     }
 
 }
