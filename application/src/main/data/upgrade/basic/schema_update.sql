@@ -70,6 +70,21 @@ ANALYZE calculated_field;
 
 -- REMOVAL OF CALCULATED FIELD LINKS PERSISTENCE END
 
+-- SSO ACCOUNT MAPPING START
+
+CREATE TABLE IF NOT EXISTS tb_sso_account (
+    water_user_id varchar(64) NOT NULL,
+    project_id varchar(128) NOT NULL,
+    tb_user_id uuid NOT NULL,
+    role varchar(32) NOT NULL,
+    created_time bigint NOT NULL,
+    synced_time bigint,
+    CONSTRAINT tb_sso_account_pkey PRIMARY KEY (water_user_id, project_id),
+    CONSTRAINT tb_sso_account_user_unq UNIQUE (tb_user_id)
+);
+
+-- SSO ACCOUNT MAPPING END
+
 -- SSO ONE TENANT PER WATER PROJECT START
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_water_project_id

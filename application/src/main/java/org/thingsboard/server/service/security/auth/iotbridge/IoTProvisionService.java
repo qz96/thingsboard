@@ -114,10 +114,30 @@ public class IoTProvisionService {
         Authority targetAuthority = roles.stream().anyMatch(r -> ROLE_PROJECT_ADMIN.equalsIgnoreCase(r))
                 ? Authority.TENANT_ADMIN : Authority.TENANT_VIEWER;
 
+        String email = buildAccountLogin(waterLogin, waterUserId, projectId);
+        UUID mappedUserId = ssoAccountDao.findUserId(waterUserId, projectId);
+
+        // 先做重复邮箱归属校验，再建租户，避免校验失败时在库里留下空租户
+        UUID existingByEmail = null;
+        if (mappedUserId == null) {
+            existingByEmail = ssoAccountDao.findUserIdByEmail(email.toLowerCase(Locale.ROOT));
+            if (existingByEmail == null && waterLogin != null) {
+                // 兼容本次改造前按 sso-{waterUserId}@{projectId}.iot 创建的历史账号
+                existingByEmail = ssoAccountDao.findUserIdByEmail(buildLegacyAccountLogin(waterUserId, projectId));
+            }
+            if (existingByEmail != null) {
+                UUID existingTenantId = ssoAccountDao.findTenantIdByUserId(existingByEmail);
+                UUID projectTenantId = ssoAccountDao.findTenantIdByProjectId(projectId);
+                if (projectTenantId == null || !projectTenantId.equals(existingTenantId)) {
+                    throw new ThingsboardException("同一邮箱只属于一个项目：" + email,
+                            ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+                }
+            }
+        }
+
         Tenant tenant = resolveTenant(projectId, projectName != null ? projectName : userName, claims);
 
         // 1. Existing mapping -> sync login email and role
-        UUID mappedUserId = ssoAccountDao.findUserId(waterUserId, projectId);
         if (mappedUserId != null) {
             User existing = userService.findUserById(tenant.getId(), new UserId(mappedUserId));
             if (existing == null) {
@@ -131,12 +151,6 @@ public class IoTProvisionService {
         }
 
         // 2. Account exists but mapping is missing (e.g. the mapping table was rebuilt) -> adopt it
-        String email = buildAccountLogin(waterLogin, waterUserId, projectId);
-        UUID existingByEmail = ssoAccountDao.findUserIdByEmail(email.toLowerCase(Locale.ROOT));
-        if (existingByEmail == null && waterLogin != null) {
-            // 兼容本次改造前按 sso-{waterUserId}@{projectId}.iot 创建的历史账号
-            existingByEmail = ssoAccountDao.findUserIdByEmail(buildLegacyAccountLogin(waterUserId, projectId));
-        }
         if (existingByEmail != null) {
             User existing = userService.findUserById(tenant.getId(), new UserId(existingByEmail));
             if (existing == null) {
