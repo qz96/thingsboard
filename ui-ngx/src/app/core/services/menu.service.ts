@@ -17,6 +17,7 @@ import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { AuthState } from '@core/auth/auth.models';
 import { NavigationEnd, Router } from '@angular/router';
 import { RbacService } from '@core/http/rbac.service';
+import { ActionPreferencesUpdateOpenedMenuSection } from '@core/auth/auth.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -30,6 +31,7 @@ export class MenuService {
   private availableMenuLinks$ = this.menuSections$.pipe(
     map((items) => this.allMenuLinks(items))
   );
+  private menuStateChanged$: Subject<void> = new Subject<void>();
 
   constructor(private store: Store<AppState>,
               private router: Router,
@@ -89,6 +91,66 @@ export class MenuService {
       return true;
     }
     return !!section.pages?.some(page => this.sectionContainsUrl(page, url, openedMenuSections));
+  }
+
+  /**
+   * 点击叶子菜单时，收起同一层级及祖先层级中除当前路径外的其他目录，
+   * 并递归收起这些目录的子、孙级目录。
+   */
+  public collapseSiblingSections(link: MenuSection): void {
+    if (!this.currentMenuSections?.length) {
+      return;
+    }
+    const ancestorPath = this.findAncestorPath(this.currentMenuSections, link);
+    if (ancestorPath === null) {
+      return;
+    }
+    const chain = [...ancestorPath, link];
+    const collapsedPaths: string[] = [];
+    const collapseSection = (section: MenuSection): void => {
+      if (section.type === 'toggle') {
+        if (section.opened) {
+          section.opened = false;
+          collapsedPaths.push(section.path);
+        }
+        section.pages?.forEach(collapseSection);
+      }
+    };
+    chain.forEach((node, index) => {
+      const siblings = index === 0 ? this.currentMenuSections : (chain[index - 1].pages || []);
+      siblings.forEach(sibling => {
+        if (sibling !== node) {
+          collapseSection(sibling);
+        }
+      });
+    });
+    if (!collapsedPaths.length) {
+      return;
+    }
+    const openedMenuSections = getCurrentOpenedMenuSections(this.store) || [];
+    collapsedPaths.filter(path => openedMenuSections.includes(path)).forEach(path => {
+      this.store.dispatch(new ActionPreferencesUpdateOpenedMenuSection({path, opened: false}));
+    });
+    this.menuStateChanged$.next();
+  }
+
+  private findAncestorPath(sections: Array<MenuSection>, target: MenuSection): Array<MenuSection> | null {
+    for (const section of sections) {
+      if (section === target) {
+        return [];
+      }
+      if (section.pages?.length) {
+        const childPath = this.findAncestorPath(section.pages, target);
+        if (childPath !== null) {
+          return [section, ...childPath];
+        }
+      }
+    }
+    return null;
+  }
+
+  public menuStateChanged(): Observable<void> {
+    return this.menuStateChanged$;
   }
 
   private allMenuLinks(sections: Array<MenuSection>): Array<MenuSection> {

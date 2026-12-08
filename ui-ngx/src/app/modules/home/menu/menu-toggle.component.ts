@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: Copyright The Thingsboard Authors
 // SPDX-License-Identifier: Apache-2.0
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MenuSection } from '@core/services/menu.models';
+import { MenuService } from '@core/services/menu.service';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ActionPreferencesUpdateOpenedMenuSection } from '@core/auth/auth.actions';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-menu-toggle',
@@ -14,16 +17,27 @@ import { ActionPreferencesUpdateOpenedMenuSection } from '@core/auth/auth.action
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: false
 })
-export class MenuToggleComponent implements OnInit {
+export class MenuToggleComponent implements OnInit, OnDestroy {
 
   @Input() section: MenuSection;
 
+  private readonly destroy$ = new Subject<void>();
+
   constructor(private router: Router,
               private store: Store<AppState>,
+              private menuService: MenuService,
               private cdr: ChangeDetectorRef) {
   }
 
   ngOnInit() {
+    this.menuService.menuStateChanged().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(() => this.cdr.markForCheck());
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   sectionHeight(): string {

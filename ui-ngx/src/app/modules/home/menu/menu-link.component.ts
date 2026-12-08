@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { MenuSection } from '@core/services/menu.models';
+import { MenuService } from '@core/services/menu.service';
 
 @Component({
     selector: 'tb-menu-link',
@@ -14,10 +15,14 @@ export class MenuLinkComponent implements OnInit {
 
   @Input() section: MenuSection;
 
-  constructor() {
+  constructor(private menuService: MenuService) {
   }
 
   ngOnInit() {
+  }
+
+  onClick(): void {
+    this.menuService.collapseSiblingSections(this.section);
   }
 
 }
