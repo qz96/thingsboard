@@ -34,6 +34,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'tb-sl651-device-profile-transport-configuration',
   templateUrl: './sl651-device-profile-transport-configuration.component.html',
   styleUrls: [],
+  standalone: false,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
