@@ -48,6 +48,20 @@ public class SsoAccountDao {
         return rows.isEmpty() ? null : (UUID) rows.get(0);
     }
 
+    /**
+     * 查询账号所属租户（用于创建租户前做重复邮箱归属校验，避免失败时留下空租户）。
+     */
+    public UUID findTenantIdByUserId(UUID tbUserId) {
+        List<?> rows = em.createNativeQuery("SELECT tenant_id FROM tb_user WHERE id = :tbUserId")
+                .setParameter("tbUserId", tbUserId)
+                .getResultList();
+        if (rows.isEmpty() || rows.get(0) == null) {
+            return null;
+        }
+        Object value = rows.get(0);
+        return value instanceof UUID ? (UUID) value : UUID.fromString(value.toString());
+    }
+
     public String findRole(String waterUserId, String projectId) {
         List<?> rows = em.createNativeQuery(
                         "SELECT role FROM tb_sso_account WHERE water_user_id = :waterUserId AND project_id = :projectId")
