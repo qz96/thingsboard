@@ -1222,6 +1222,11 @@
             </dependency>
             <dependency>
                 <groupId>org.thingsboard.common.transport</groupId>
+                <artifactId>sl651-codec</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.thingsboard.common.transport</groupId>
                 <artifactId>sl651</artifactId>
                 <version>${project.version}</version>
             </dependency>

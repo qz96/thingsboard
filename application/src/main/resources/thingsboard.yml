@@ -1243,6 +1243,15 @@ transport:
     session:
       # 同站码多连接策略：reject=拒绝新连接；replace=踢掉旧连接
       conflict: "${SL651_SESSION_CONFLICT:reject}"
+    rpc:
+      # legacy-function=仅功能码兜底；serial=严格串号；mixed=串号优先 + 窗口回退
+      match-mode: "${SL651_RPC_MATCH_MODE:legacy-function}"
+      # 窗口匹配只允许与 mixed 组合，且必须开启 serialize-non-echo
+      window:
+        enabled: "${SL651_RPC_WINDOW_ENABLED:false}"
+        freshness-ms: "${SL651_RPC_WINDOW_FRESHNESS_MS:300000}"
+      window-ms: "${SL651_RPC_WINDOW_MS:5000}"
+      serialize-non-echo: "${SL651_RPC_SERIALIZE_NON_ECHO:false}"
     # 是否把原始帧写入设备属性 rawFrame（默认关闭，避免密码与写放大）
     rawframe:
       store: "${SL651_RAWFRAME_STORE:false}"

@@ -30,6 +30,7 @@
         <module>coap</module>
         <module>lwm2m</module>
         <module>snmp</module>
+        <module>sl651-codec</module>
         <module>sl651</module>
     </modules>
 

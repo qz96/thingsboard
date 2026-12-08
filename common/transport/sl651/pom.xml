@@ -38,6 +38,10 @@
     <dependencies>
         <dependency>
             <groupId>org.thingsboard.common.transport</groupId>
+            <artifactId>sl651-codec</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.thingsboard.common.transport</groupId>
             <artifactId>transport-api</artifactId>
         </dependency>
         <dependency>

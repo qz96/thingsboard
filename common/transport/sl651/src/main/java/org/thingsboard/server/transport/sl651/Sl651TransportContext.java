@@ -79,6 +79,21 @@ public class Sl651TransportContext extends TransportContext {
     @Value("${transport.sl651.rawframe.store:false}")
     private boolean rawFrameStore;
 
+    @Value("${transport.sl651.rpc.match-mode:legacy-function}")
+    private String rpcMatchMode;
+
+    @Value("${transport.sl651.rpc.window.enabled:false}")
+    private boolean rpcWindowEnabled;
+
+    @Value("${transport.sl651.rpc.window-ms:5000}")
+    private long rpcWindowMs;
+
+    @Value("${transport.sl651.rpc.window.freshness-ms:300000}")
+    private long rpcWindowFreshnessMs;
+
+    @Value("${transport.sl651.rpc.serialize-non-echo:false}")
+    private boolean rpcSerializeNonEcho;
+
     private final Sl651SessionRegistry sessionRegistry = new Sl651SessionRegistry();
     private volatile Sl651AuthFailureTracker authFailureTracker =
             new Sl651AuthFailureTracker(5, 300000);
@@ -86,14 +101,36 @@ public class Sl651TransportContext extends TransportContext {
     @PostConstruct
     public void initSl651Auth() {
         authFailureTracker = new Sl651AuthFailureTracker(authLockoutFailures, authLockoutWindowMs);
-        if (isAuthEnforce() && (passwordPepper == null || passwordPepper.isBlank())) {
-            log.error("SL651 auth.mode=enforce 但未配置 transport.sl651.auth.password.pepper，所有密码认证都会失败");
-        }
-        if (isAuthEnforce() && stationService == null) {
-            log.error("SL651 auth.mode=enforce 但未注入 Sl651StationService，所有连接都会被拒绝");
-        }
+        validateConfig();
         if (isLegacyMode() && (legacyWindowEnd == null || legacyWindowEnd.isBlank())) {
             log.warn("SL651 legacy 认证窗口未设置结束时间，建议尽快配置 transport.sl651.auth.legacy_window_end");
+        }
+    }
+
+    private void validateConfig() {
+        String auth = authMode == null ? "" : authMode.trim().toLowerCase();
+        if (!auth.equals("legacy") && !auth.equals("enforce")) {
+            throw new IllegalStateException("transport.sl651.auth.mode 只能是 legacy 或 enforce，当前: " + authMode);
+        }
+        String match = rpcMatchMode == null ? "" : rpcMatchMode.trim().toLowerCase();
+        if (!match.equals("legacy-function") && !match.equals("serial") && !match.equals("mixed")) {
+            throw new IllegalStateException("transport.sl651.rpc.match-mode 只能是 legacy-function、serial 或 mixed，当前: " + rpcMatchMode);
+        }
+        if (rpcWindowEnabled && !match.equals("mixed")) {
+            throw new IllegalStateException("transport.sl651.rpc.window.enabled=true 只允许与 match-mode=mixed 组合");
+        }
+        if (rpcWindowEnabled && !rpcSerializeNonEcho) {
+            throw new IllegalStateException("窗口匹配必须同时开启 transport.sl651.rpc.serialize-non-echo=true");
+        }
+        String conflict = sessionConflict == null ? "" : sessionConflict.trim().toLowerCase();
+        if (!conflict.equals("reject") && !conflict.equals("replace")) {
+            throw new IllegalStateException("transport.sl651.session.conflict 只能是 reject 或 replace，当前: " + sessionConflict);
+        }
+        if (isAuthEnforce() && (passwordPepper == null || passwordPepper.isBlank())) {
+            throw new IllegalStateException("SL651 auth.mode=enforce 必须配置 transport.sl651.auth.password.pepper");
+        }
+        if (isAuthEnforce() && stationService == null) {
+            throw new IllegalStateException("SL651 auth.mode=enforce 必须注入 Sl651StationService");
         }
     }
 
@@ -158,7 +195,23 @@ public class Sl651TransportContext extends TransportContext {
      * 迁移期保留功能码兜底匹配；enforce 模式只接受「流水号 + 功能码」。
      */
     public boolean isLegacyMatchFallbackEnabled() {
-        return isLegacyMode();
+        return "legacy-function".equalsIgnoreCase(rpcMatchMode);
+    }
+
+    public boolean isWindowMatchEnabled() {
+        return rpcWindowEnabled;
+    }
+
+    public long getRpcWindowMs() {
+        return rpcWindowMs;
+    }
+
+    public long getRpcWindowFreshnessMs() {
+        return rpcWindowFreshnessMs;
+    }
+
+    public boolean isSerializeNonEcho() {
+        return rpcSerializeNonEcho;
     }
 
     public boolean isRawFrameStoreEnabled() {

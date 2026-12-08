@@ -36,6 +36,10 @@ import org.thingsboard.server.gen.transport.TransportProtos;
 import static org.thingsboard.server.common.transport.service.DefaultTransportService.SESSION_EVENT_MSG_OPEN;
 
 import java.net.InetSocketAddress;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Deque;
 import java.util.Map;
 import java.util.UUID;
@@ -80,6 +84,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
     private final AtomicInteger serialCounter = new AtomicInteger(0);
     private Sl651CommandEncoder.Header lastHeader;
     private final Map<Integer, PendingRpc> pendingRpcBySerial = new ConcurrentHashMap<>();
+    private static final ZoneOffset SL651_ZONE = ZoneOffset.ofHours(8);
 
     private volatile Sl651DeviceProfileTransportConfiguration profileConfig = new Sl651DeviceProfileTransportConfiguration();
     private InetSocketAddress inetAddress;
@@ -487,7 +492,8 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         // 记录投递状态给核心
         transportService.process(sessionInfo, rpcRequest, RpcStatus.DELIVERED, true, TransportServiceCallback.EMPTY);
         // 登记待回复 RPC：以流水号为主键，避免同功能码并发时互相覆盖
-        pendingRpcBySerial.put(serialNumber, new PendingRpc(rpcRequest.getRequestId(), serialNumber, rpcMethod));
+        pendingRpcBySerial.put(serialNumber,
+                new PendingRpc(rpcRequest.getRequestId(), serialNumber, rpcMethod, System.currentTimeMillis()));
     }
 
     /**
@@ -516,6 +522,60 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                     return;
                 }
             }
+            return;
+        }
+        if (context.isWindowMatchEnabled()) {
+            tryWindowMatch(frame);
+        }
+    }
+
+    /**
+     * 仅用于「串行单飞行 + 终端不回填流水号」的降级场景：
+     * 要求 pending 恰好一条、应答功能码匹配、帧时间可解析且足够新。
+     */
+    private boolean tryWindowMatch(SL651Frame frame) {
+        if (pendingRpcBySerial.size() != 1) {
+            return false;
+        }
+        PendingRpc candidate = pendingRpcBySerial.values().iterator().next();
+        if (!candidate.method.getResponseFunctionCodes().contains(frame.getFunctionCode())) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - candidate.sentAt > context.getRpcWindowMs()) {
+            return false;
+        }
+        long frameTime = parseFrameTime(frame);
+        if (frameTime <= 0) {
+            log.debug("[{}] 窗口匹配拒绝：帧缺少可解析时间, 流水号=0x{:04X}",
+                    address, frame.getSerialNumber());
+            return false;
+        }
+        if (Math.abs(now - frameTime) > context.getRpcWindowFreshnessMs()
+                || frameTime < candidate.sentAt - context.getRpcWindowMs()) {
+            return false;
+        }
+        if (pendingRpcBySerial.remove(candidate.serialNumber, candidate)) {
+            replyRpc(candidate, frame, "window");
+            return true;
+        }
+        return false;
+    }
+
+    private long parseFrameTime(SL651Frame frame) {
+        String value = frame.getReportTimeString();
+        if (value == null || value.length() < 10 || "未知时间".equals(value)) {
+            value = frame.getObservationTimeString();
+        }
+        if (value == null || value.length() < 10 || "未知时间".equals(value)) {
+            return -1;
+        }
+        String pattern = value.length() >= 12 ? "yyMMddHHmmss" : "yyMMddHHmm";
+        try {
+            LocalDateTime time = LocalDateTime.parse(value, DateTimeFormatter.ofPattern(pattern));
+            return time.toInstant(SL651_ZONE).toEpochMilli();
+        } catch (DateTimeParseException e) {
+            return -1;
         }
     }
 
@@ -563,11 +623,13 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         final int requestId;
         final int serialNumber;
         final Sl651RpcMethod method;
+        final long sentAt;
 
-        PendingRpc(int requestId, int serialNumber, Sl651RpcMethod method) {
+        PendingRpc(int requestId, int serialNumber, Sl651RpcMethod method, long sentAt) {
             this.requestId = requestId;
             this.serialNumber = serialNumber;
             this.method = method;
+            this.sentAt = sentAt;
         }
     }
 
