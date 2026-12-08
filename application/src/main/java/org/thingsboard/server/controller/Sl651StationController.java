@@ -19,16 +19,21 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.service.security.permission.Operation;
 import org.thingsboard.server.service.sl651.Sl651StationAdminService;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * SL651 站码管理接口。
@@ -39,6 +44,15 @@ import org.thingsboard.server.service.sl651.Sl651StationAdminService;
 public class Sl651StationController extends BaseController {
 
     private final Sl651StationAdminService stationAdminService;
+
+    @PreAuthorize("hasAuthority('SYS_ADMIN')")
+    @GetMapping
+    public List<Sl651StationAdminService.StationView> list(@RequestParam UUID tenantId,
+                                                           @RequestParam(required = false) String search)
+            throws Exception {
+        checkTenantId(new TenantId(tenantId), Operation.READ);
+        return stationAdminService.listStations(tenantId, search);
+    }
 
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @PostMapping

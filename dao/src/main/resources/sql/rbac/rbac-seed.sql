@@ -461,6 +461,7 @@ DECLARE
     calc_fields_id   uuid := '20000000-0000-0000-0000-0000000000b6';
     rule_chain_ledger_id uuid := '20000000-0000-0000-0000-0000000000b7';
     calc_field_ledger_id uuid := '20000000-0000-0000-0000-0000000000b8';
+    sl651_station_id uuid := '20000000-0000-0000-0000-0000000000b9';
     platform_id      uuid;
     regions_id       uuid;
     mobile_id        uuid;
@@ -481,7 +482,8 @@ BEGIN
         (alarms_center_id, (extract(epoch from now()) * 1000)::bigint, 'alarms_center', monitor_id, '报警中心', '/alarms', 'mdi:alert-outline', 1, 2, 1),
         (calc_fields_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_fields', rule_id, '计算字段', '/calculatedFields', 'functions', 2, 58, 1),
         (rule_chain_ledger_id, (extract(epoch from now()) * 1000)::bigint, 'rule_chain_ledger', rule_id, '规则链台账', '/ruleChainsLedger', 'account_tree', 2, 59, 1),
-        (calc_field_ledger_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_field_ledger', rule_id, '计算字段台账', '/calculatedFieldsLedger', 'functions', 2, 60, 1)
+        (calc_field_ledger_id, (extract(epoch from now()) * 1000)::bigint, 'calculated_field_ledger', rule_id, '计算字段台账', '/calculatedFieldsLedger', 'functions', 2, 60, 1),
+        (sl651_station_id, (extract(epoch from now()) * 1000)::bigint, 'sl651_stations', rule_id, '站码管理', '/sl651Stations', 'radio-tower', 2, 61, 1)
     ON CONFLICT (menu_id) DO NOTHING;
 
     -- 目录归属
@@ -535,7 +537,7 @@ BEGIN
     INSERT INTO tb_role_menu (role_id, menu_id)
     SELECT sys_role_id, id FROM tb_menu
     WHERE menu_id IN ('platform_management', 'regions', 'security_settings', 'mobile_center',
-                      'rule_engine', 'rule_chain_ledger', 'calculated_field_ledger')
+                      'rule_engine', 'rule_chain_ledger', 'calculated_field_ledger', 'sl651_stations')
     ON CONFLICT (role_id, menu_id) DO NOTHING;
 
     -- 边缘管理是租户级能力，平台管理员无租户上下文，回收其授权

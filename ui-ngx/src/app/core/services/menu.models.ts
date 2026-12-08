@@ -113,7 +113,8 @@ export enum MenuId {
   asset_center = 'asset_center',
   rule_engine = 'rule_engine',
   rule_chain_ledger = 'rule_chain_ledger',
-  calculated_field_ledger = 'calculated_field_ledger'
+  calculated_field_ledger = 'calculated_field_ledger',
+  sl651_stations = 'sl651_stations'
 }
 
 declare type MenuFilter = (authState: AuthState) => boolean;
@@ -742,6 +743,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.sl651_stations,
+    {
+      id: MenuId.sl651_stations,
+      name: '站码管理',
+      type: 'link',
+      path: '/sl651Stations',
+      icon: 'settings_input_antenna'
+    }
+  ],
+  [
     MenuId.edge_management,
     {
       id: MenuId.edge_management,
@@ -951,7 +962,8 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         id: MenuId.rule_engine,
         pages: [
           {id: MenuId.rule_chain_ledger},
-          {id: MenuId.calculated_field_ledger}
+          {id: MenuId.calculated_field_ledger},
+          {id: MenuId.sl651_stations}
         ]
       },
       {

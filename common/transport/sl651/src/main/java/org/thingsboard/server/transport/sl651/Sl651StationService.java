@@ -35,6 +35,12 @@ public interface Sl651StationService {
     }
 
     /**
+     * 0x49 改密成功后自动确认轮换（旧密码失效）。
+     */
+    default void confirmPasswordRotation(String stationCode) {
+    }
+
+    /**
      * 映射存储是否可用；false 时 enforce 模式应 fail-closed。
      */
     default boolean isAvailable() {

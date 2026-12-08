@@ -595,6 +595,22 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         transportService.process(sessionInfo, response, TransportServiceCallback.EMPTY);
         log.info("[{}] RPC {} 收到终端应答并已回执, 功能码=0x{:02X}, 流水号=0x{:04X}, matchedBy={}",
                 address, pending.requestId, frame.getFunctionCode(), frame.getSerialNumber(), matchedBy);
+        if (pending.method == Sl651RpcMethod.CHANGE_PASSWORD && "serial".equals(matchedBy)) {
+            autoConfirmPasswordRotation();
+        }
+    }
+
+    private void autoConfirmPasswordRotation() {
+        Sl651StationService service = context.getStationService();
+        String station = stationCode;
+        if (service == null || station == null) {
+            return;
+        }
+        try {
+            context.getExecutor().execute(() -> service.confirmPasswordRotation(station));
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            log.warn("[{}] 自动确认密码轮换任务被拒绝: station={}", address, station);
+        }
     }
 
     private String buildRpcPayload(SL651Frame frame) {

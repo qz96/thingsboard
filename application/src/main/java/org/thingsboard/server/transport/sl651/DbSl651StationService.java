@@ -98,6 +98,33 @@ public class DbSl651StationService implements Sl651StationService {
     }
 
     @Override
+    public void confirmPasswordRotation(String stationCode) {
+        if (stationCode == null) {
+            return;
+        }
+        String key = stationCode.trim().toUpperCase(Locale.ROOT);
+        try {
+            long now = System.currentTimeMillis();
+            int updated = jdbcTemplate.update("""
+                    UPDATE sl651_station
+                       SET password_state = 'ACTIVE',
+                           previous_password_hmac = NULL,
+                           version = version + 1,
+                           updated_time = ?
+                     WHERE station_code = ?
+                       AND password_state = 'ROTATING'
+                    """, now, key);
+            if (updated > 0) {
+                log.info("SL651 0x49 改密成功，自动确认轮换: station={}", key);
+            }
+        } catch (DataAccessException e) {
+            log.error("自动确认 SL651 密码轮换失败: station={}", key, e);
+        } finally {
+            invalidate(key);
+        }
+    }
+
+    @Override
     public boolean isAvailable() {
         return System.currentTimeMillis() >= tableUnavailableUntil;
     }

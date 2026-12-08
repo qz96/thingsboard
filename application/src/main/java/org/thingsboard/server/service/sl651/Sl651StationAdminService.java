@@ -33,6 +33,7 @@ import org.thingsboard.server.transport.sl651.Sl651PasswordHasher;
 import org.thingsboard.server.transport.sl651.Sl651StationInfo;
 import org.thingsboard.server.transport.sl651.Sl651StationService;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -161,6 +162,40 @@ public class Sl651StationAdminService {
         }
     }
 
+    public List<StationView> listStations(UUID tenantId, String search) {
+        String sql = """
+                SELECT s.station_code, s.tenant_id, s.device_id, d.name AS device_name,
+                       s.password_state, s.ip_allowlist, s.echo_capable, s.enabled,
+                       s.created_time, s.updated_time
+                  FROM sl651_station s
+                  LEFT JOIN device d ON d.id = s.device_id
+                 WHERE s.tenant_id = ?
+                """;
+        String keyword = search == null ? null : search.trim().toLowerCase(Locale.ROOT);
+        boolean hasKeyword = keyword != null && !keyword.isEmpty();
+        if (hasKeyword) {
+            sql += " AND (LOWER(s.station_code) LIKE ? OR LOWER(d.name) LIKE ?)";
+        }
+        sql += " ORDER BY s.station_code";
+        Object[] args = hasKeyword
+                ? new Object[]{tenantId, "%" + keyword + "%", "%" + keyword + "%"}
+                : new Object[]{tenantId};
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            StationView view = new StationView();
+            view.setStationCode(rs.getString("station_code"));
+            view.setTenantId(rs.getObject("tenant_id", UUID.class));
+            view.setDeviceId(rs.getObject("device_id", UUID.class));
+            view.setDeviceName(rs.getString("device_name"));
+            view.setPasswordState(rs.getString("password_state"));
+            view.setIpAllowlist(rs.getString("ip_allowlist"));
+            view.setEchoCapable(rs.getInt("echo_capable"));
+            view.setEnabled(rs.getBoolean("enabled"));
+            view.setCreatedTime(rs.getLong("created_time"));
+            view.setUpdatedTime(rs.getLong("updated_time"));
+            return view;
+        }, args);
+    }
+
     private String normalizeStationCode(String stationCode) {
         if (stationCode == null || stationCode.isBlank()) {
             throw new DataValidationException("stationCode 不能为空");
@@ -185,5 +220,19 @@ public class Sl651StationAdminService {
         private Integer password;
         private String ipAllowlist;
         private UUID gatewayDeviceId;
+    }
+
+    @Data
+    public static class StationView {
+        private String stationCode;
+        private UUID tenantId;
+        private UUID deviceId;
+        private String deviceName;
+        private String passwordState;
+        private String ipAllowlist;
+        private int echoCapable;
+        private boolean enabled;
+        private long createdTime;
+        private long updatedTime;
     }
 }
