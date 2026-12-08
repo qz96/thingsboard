@@ -72,6 +72,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
     private final String address;
 
     private volatile String stationCode;
+    private volatile int echoCapable;
     private volatile boolean legacyAuth;
     private volatile SL651Frame authFrame;
 
@@ -209,6 +210,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                 return;
             }
             tracker.onSuccess(failureKey);
+            echoCapable = info.getEchoCapable();
             legacyAuth = false;
             if (info.getAccessToken() == null || info.getAccessToken().isBlank()) {
                 rejectAuth(station, "站码映射缺少设备 ACCESS_TOKEN", false);
@@ -218,6 +220,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
             return;
         }
         if (context.isLegacyWindowOpen()) {
+            echoCapable = 0;
             legacyAuth = true;
             log.warn("[{}] 站{} 使用 legacy 认证（未配置密码或映射缺失）", address, station);
             validateLegacyToken(station);
@@ -482,6 +485,10 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
             return;
         }
 
+        if (context.isSerializeNonEcho() && echoCapable != 1 && !pendingRpcBySerial.isEmpty()) {
+            sendErrorRpc(rpcRequest.getRequestId(), "SL651 终端串行忙碌，请稍后重试");
+            return;
+        }
         int functionCode = rpcMethod.getFunctionCode();
         byte[] params = rpcRequest.getParams() != null ? rpcRequest.getParams().getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
         int serialNumber = serialCounter.incrementAndGet() & 0xFFFF;
