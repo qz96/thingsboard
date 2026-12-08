@@ -18,8 +18,6 @@ package org.thingsboard.server.transport.sl651;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 /**
  * SL651 下行命令帧编码器（中心站 → 遥测站）。
  *
@@ -31,8 +29,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 上下行标识：SL651 约定 0x8000 位为下行标志（上行该位为 0）。
  */
 public class Sl651CommandEncoder {
-
-    private final AtomicInteger serial = new AtomicInteger(0);
 
     /** 下行帧回程所需的帧头信息（取自已解析的上行帧） */
     public static class Header {
@@ -47,21 +43,17 @@ public class Sl651CommandEncoder {
         }
     }
 
-    public int nextSerial() {
-        return serial.incrementAndGet() & 0xFFFF;
-    }
-
     /**
      * 构建下行命令帧
      *
-     * @param header      寻址信息
+     * @param header       寻址信息
      * @param functionCode 功能码（见 {@link FunctionCode}）
+     * @param serialNumber 会话分配的 16 位流水号
      * @param params       命令参数（可空），置于正文流水号之后
      * @return 完整帧字节
      */
-    public byte[] build(Header header, int functionCode, byte[] params) {
+    public byte[] build(Header header, int functionCode, int serialNumber, byte[] params) {
         int bodyLength = 2 + (params == null ? 0 : params.length); // 流水号(2) + 参数
-        int serialNumber = nextSerial();
 
         ByteBuf buf = Unpooled.buffer();
         buf.writeByte(ControlChar.START_MARKER[0]);

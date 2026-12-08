@@ -94,3 +94,29 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_water_project_id
       AND (additional_info::jsonb ->> 'waterProjectId') IS NOT NULL;
 
 -- SSO ONE TENANT PER WATER PROJECT END
+
+-- SL651 STATION MAPPING START
+
+CREATE TABLE IF NOT EXISTS sl651_station (
+    station_code            varchar(16) PRIMARY KEY,
+    tenant_id               uuid NOT NULL,
+    device_id               uuid NOT NULL,
+    gateway_device_id       uuid,
+    password_hmac           varchar(64),
+    previous_password_hmac  varchar(64),
+    password_state          varchar(16) NOT NULL DEFAULT 'PENDING',
+    password_rotated_time   bigint,
+    ip_allowlist            text,
+    echo_capable            smallint NOT NULL DEFAULT 0,
+    echo_checked_at         bigint,
+    enabled                 boolean NOT NULL DEFAULT true,
+    version                 bigint NOT NULL DEFAULT 0,
+    created_time            bigint NOT NULL,
+    updated_time            bigint NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_sl651_station_device ON sl651_station(device_id);
+CREATE INDEX IF NOT EXISTS ix_sl651_station_tenant ON sl651_station(tenant_id);
+CREATE INDEX IF NOT EXISTS ix_sl651_station_gateway ON sl651_station(gateway_device_id);
+
+-- SL651 STATION MAPPING END

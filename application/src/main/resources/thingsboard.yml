@@ -1223,6 +1223,29 @@ transport:
     mapping:
       # 要素映射（sl_element_mapping 表）缓存 TTL（秒），到期惰性刷新；表缺失自动降级为原始标识符键
       cache_ttl_seconds: "${SL651_MAPPING_CACHE_TTL:60}"
+      # 站码映射未命中时的负缓存 TTL（秒）
+      negative_cache_ttl_seconds: "${SL651_MAPPING_NEGATIVE_CACHE_TTL:5}"
+    auth:
+      # legacy = 允许 token=sl651+站码 的旧模式；enforce = 必须命中 sl651_station 且帧密码校验通过
+      mode: "${SL651_AUTH_MODE:legacy}"
+      # legacy 窗口结束时间（ISO-8601，例如 2026-12-31T00:00:00Z）；为空表示暂不关闭
+      legacy_window_end: "${SL651_AUTH_LEGACY_WINDOW_END:}"
+      password:
+        # 密码 HMAC 的服务端 pepper，enforce 模式必须配置
+        pepper: "${SL651_AUTH_PASSWORD_PEPPER:}"
+      lockout:
+        # 同一「站码+来源 IP」连续失败次数与统计窗口
+        failures: "${SL651_AUTH_LOCKOUT_FAILURES:5}"
+        window_ms: "${SL651_AUTH_LOCKOUT_WINDOW_MS:300000}"
+      ip_allowlist:
+        # 是否启用站级 IP 白名单（sl651_station.ip_allowlist）
+        enabled: "${SL651_AUTH_IP_ALLOWLIST_ENABLED:false}"
+    session:
+      # 同站码多连接策略：reject=拒绝新连接；replace=踢掉旧连接
+      conflict: "${SL651_SESSION_CONFLICT:reject}"
+    # 是否把原始帧写入设备属性 rawFrame（默认关闭，避免密码与写放大）
+    rawframe:
+      store: "${SL651_RAWFRAME_STORE:false}"
     keys:
       # 遥测键模式：
       #   dual   = 原始标识符键(FF08) + 表映射业务键(w21003)，默认（业务即插即用且可回溯）

@@ -15,10 +15,16 @@
  */
 package org.thingsboard.server.transport.sl651;
 
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.transport.TransportContext;
+
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
 
 /**
  * SL651 传输上下文。
@@ -26,6 +32,7 @@ import org.thingsboard.server.common.transport.TransportContext;
  * 继承 {@link TransportContext} 获取 TB 传输层基础设施（TransportService、执行器、缓存、限流等）。
  * 后续 M2 将基于 {@link #getTransportService()} 完成设备凭据校验、session 注册与遥测/属性上行。
  */
+@Slf4j
 @Component
 public class Sl651TransportContext extends TransportContext {
 
@@ -40,6 +47,123 @@ public class Sl651TransportContext extends TransportContext {
      */
     @Autowired(required = false)
     private Sl651ElementMappingProvider elementMappingProvider;
+
+    /**
+     * 站码映射与鉴权信息提供者（可选注入）。
+     * 单体内嵌模式由 application 模块提供 DB 实现；独立 transport 部署时为 null，只能走 legacy。
+     */
+    @Autowired(required = false)
+    private Sl651StationService stationService;
+
+    @Value("${transport.sl651.auth.mode:legacy}")
+    private String authMode;
+
+    @Value("${transport.sl651.auth.legacy_window_end:}")
+    private String legacyWindowEnd;
+
+    @Value("${transport.sl651.auth.password.pepper:}")
+    private String passwordPepper;
+
+    @Value("${transport.sl651.auth.lockout.failures:5}")
+    private int authLockoutFailures;
+
+    @Value("${transport.sl651.auth.lockout.window_ms:300000}")
+    private long authLockoutWindowMs;
+
+    @Value("${transport.sl651.auth.ip_allowlist.enabled:false}")
+    private boolean ipAllowlistEnabled;
+
+    @Value("${transport.sl651.session.conflict:reject}")
+    private String sessionConflict;
+
+    @Value("${transport.sl651.rawframe.store:false}")
+    private boolean rawFrameStore;
+
+    private final Sl651SessionRegistry sessionRegistry = new Sl651SessionRegistry();
+    private volatile Sl651AuthFailureTracker authFailureTracker =
+            new Sl651AuthFailureTracker(5, 300000);
+
+    @PostConstruct
+    public void initSl651Auth() {
+        authFailureTracker = new Sl651AuthFailureTracker(authLockoutFailures, authLockoutWindowMs);
+        if (isAuthEnforce() && (passwordPepper == null || passwordPepper.isBlank())) {
+            log.error("SL651 auth.mode=enforce 但未配置 transport.sl651.auth.password.pepper，所有密码认证都会失败");
+        }
+        if (isAuthEnforce() && stationService == null) {
+            log.error("SL651 auth.mode=enforce 但未注入 Sl651StationService，所有连接都会被拒绝");
+        }
+        if (isLegacyMode() && (legacyWindowEnd == null || legacyWindowEnd.isBlank())) {
+            log.warn("SL651 legacy 认证窗口未设置结束时间，建议尽快配置 transport.sl651.auth.legacy_window_end");
+        }
+    }
+
+    public Sl651StationService getStationService() {
+        return stationService;
+    }
+
+    public boolean isAuthEnforce() {
+        return "enforce".equalsIgnoreCase(authMode);
+    }
+
+    public boolean isLegacyMode() {
+        return !isAuthEnforce();
+    }
+
+    /**
+     * legacy 窗口是否仍开放：legacy 模式且未到结束时间；未配置结束时间视为开放（迁移期）。
+     */
+    public boolean isLegacyWindowOpen() {
+        if (!isLegacyMode()) {
+            return false;
+        }
+        if (legacyWindowEnd == null || legacyWindowEnd.isBlank()) {
+            return true;
+        }
+        try {
+            Instant end;
+            String value = legacyWindowEnd.trim();
+            try {
+                end = Instant.parse(value);
+            } catch (DateTimeParseException e) {
+                end = OffsetDateTime.parse(value).toInstant();
+            }
+            return Instant.now().isBefore(end);
+        } catch (DateTimeParseException e) {
+            log.error("无法解析 transport.sl651.auth.legacy_window_end={}，按窗口关闭处理", legacyWindowEnd);
+            return false;
+        }
+    }
+
+    public String getPasswordPepper() {
+        return passwordPepper;
+    }
+
+    public boolean isIpAllowlistEnabled() {
+        return ipAllowlistEnabled;
+    }
+
+    public Sl651AuthFailureTracker getAuthFailureTracker() {
+        return authFailureTracker;
+    }
+
+    public Sl651SessionRegistry getSessionRegistry() {
+        return sessionRegistry;
+    }
+
+    public boolean isReplaceOnConflict() {
+        return "replace".equalsIgnoreCase(sessionConflict);
+    }
+
+    /**
+     * 迁移期保留功能码兜底匹配；enforce 模式只接受「流水号 + 功能码」。
+     */
+    public boolean isLegacyMatchFallbackEnabled() {
+        return isLegacyMode();
+    }
+
+    public boolean isRawFrameStoreEnabled() {
+        return rawFrameStore;
+    }
 
     /**
      * 遥测键模式：dual（默认，原始标识符键 + 表映射业务键）/ mapped（仅业务键）/ raw（仅原始键）。
