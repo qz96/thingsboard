@@ -2953,6 +2953,13 @@
     "invalid-asset-profile-file-error": "无法导入资产配置：资产配置数据结构无效。"
   },
   "device-profile": {
+    "sl651-element-mappings": "要素映射（型号级，优先于数据库映射）",
+    "sl651-element-mapping-identifier": "要素标识",
+    "sl651-element-mapping-key": "业务键",
+    "sl651-element-mapping-type": "类型",
+    "sl651-element-mapping-scale": "缩放",
+    "sl651-element-mapping-unit": "单位",
+    "sl651-element-mapping-add": "新增映射",
     "mqtt-protocol-version": "协议版本",
     "lwm2m": {
       "observe-strategy": {

@@ -35,4 +35,43 @@
              [placeholder]="('device-profile.sl651-report-types-placeholder' | translate)">
     </mat-form-field>
   </section>
+  <section class="tb-form-row column">
+    <div class="tb-form-panel-title" translate>device-profile.sl651-element-mappings</div>
+    <div formArrayName="elementMappings">
+      <div *ngFor="let mapping of elementMappings.controls; let i = index"
+           [formGroupName]="i" class="tb-form-row">
+        <mat-form-field style="width: 120px">
+          <mat-label translate>device-profile.sl651-element-mapping-identifier</mat-label>
+          <input matInput formControlName="identifier" placeholder="FF97">
+        </mat-form-field>
+        <mat-form-field style="width: 160px">
+          <mat-label translate>device-profile.sl651-element-mapping-key</mat-label>
+          <input matInput formControlName="key">
+        </mat-form-field>
+        <mat-form-field style="width: 120px">
+          <mat-label translate>device-profile.sl651-element-mapping-type</mat-label>
+          <mat-select formControlName="type">
+            <mat-option value="number">number</mat-option>
+            <mat-option value="string">string</mat-option>
+            <mat-option value="boolean">boolean</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field style="width: 100px">
+          <mat-label translate>device-profile.sl651-element-mapping-scale</mat-label>
+          <input matInput type="number" formControlName="scale">
+        </mat-form-field>
+        <mat-form-field style="width: 100px">
+          <mat-label translate>device-profile.sl651-element-mapping-unit</mat-label>
+          <input matInput formControlName="unit">
+        </mat-form-field>
+        <button mat-icon-button type="button" color="warn" (click)="removeElementMapping(i)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+      <button mat-stroked-button type="button" (click)="addElementMapping()">
+        <mat-icon>add</mat-icon>
+        <span translate>device-profile.sl651-element-mapping-add</span>
+      </button>
+    </div>
+  </section>
 </div>

@@ -1,11 +1,16 @@
 package org.thingsboard.server.transport.sl651;
 
 import lombok.extern.slf4j.Slf4j;
+import org.thingsboard.server.common.data.device.profile.Sl651ElementMappingConfig;
 import org.thingsboard.server.gen.transport.TransportProtos;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -65,11 +70,25 @@ public final class Sl651KvBuilder {
                                                             Sl651ElementMappingProvider mapping,
                                                             String keyPrefix,
                                                             KeyMode mode) {
+        return build(frame, mapping, keyPrefix, mode, null);
+    }
+
+    /**
+     * 按模式构建遥测键值对（含型号级要素映射）。
+     *
+     * @param profileMappings DeviceProfile 中的型号级映射，优先于数据库映射；可为 null
+     */
+    public static List<TransportProtos.KeyValueProto> build(SL651Frame frame,
+                                                            Sl651ElementMappingProvider mapping,
+                                                            String keyPrefix,
+                                                            KeyMode mode,
+                                                            List<Sl651ElementMappingConfig> profileMappings) {
         List<TransportProtos.KeyValueProto> out = new ArrayList<>();
         if (frame == null || frame.getDataElements() == null) {
             return out;
         }
-        KeyMode effective = (mode == KeyMode.MAPPED && mapping == null) ? KeyMode.RAW : mode;
+        Map<String, Sl651ElementMappingConfig> profileIndex = indexProfileMappings(profileMappings);
+        KeyMode effective = (mode == KeyMode.MAPPED && mapping == null && profileIndex.isEmpty()) ? KeyMode.RAW : mode;
         Set<String> usedKeys = new HashSet<>();
 
         for (DataElement element : frame.getDataElements()) {
@@ -77,6 +96,7 @@ public final class Sl651KvBuilder {
             if (Double.isNaN(value)) {
                 continue; // 非法 BCD 数据，跳过（不产生任何键）
             }
+            Sl651ElementMappingConfig profileMapping = profileIndex.get(String.format("%04X", element.getFullIdentifier()));
 
             if (effective != KeyMode.MAPPED) {
                 String rawKey = applyPrefix(String.format("%04X", element.getFullIdentifier()), keyPrefix);
@@ -84,14 +104,69 @@ public final class Sl651KvBuilder {
             }
 
             if (effective != KeyMode.RAW) {
-                String code = mapping.getPollutantCode(element.getGuideByte());
+                String code = null;
+                if (profileMapping != null && profileMapping.getKey() != null && !profileMapping.getKey().isBlank()) {
+                    code = profileMapping.getKey().trim();
+                } else if (mapping != null) {
+                    code = mapping.getPollutantCode(element.getGuideByte());
+                }
                 if (code != null && !code.isBlank()) {
                     String bizKey = applyPrefix(code, keyPrefix);
-                    out.add(kv(uniqueBusinessKey(bizKey, element.getGuideByte(), usedKeys), value));
+                    String unique = uniqueBusinessKey(bizKey, element.getGuideByte(), usedKeys);
+                    out.add(profileMapping != null ? kvConfigured(unique, profileMapping, value) : kv(unique, value));
                 }
             }
         }
         return out;
+    }
+
+    private static Map<String, Sl651ElementMappingConfig> indexProfileMappings(List<Sl651ElementMappingConfig> mappings) {
+        if (mappings == null || mappings.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, Sl651ElementMappingConfig> index = new HashMap<>();
+        for (Sl651ElementMappingConfig mapping : mappings) {
+            if (mapping == null || mapping.getIdentifier() == null || mapping.getIdentifier().isBlank()) {
+                continue;
+            }
+            index.put(mapping.getIdentifier().trim().toUpperCase(Locale.ROOT), mapping);
+        }
+        return index;
+    }
+
+    /** 型号级映射：类型（number/string/boolean）、缩放与枚举。 */
+    private static TransportProtos.KeyValueProto kvConfigured(String key, Sl651ElementMappingConfig mapping, double value) {
+        String type = mapping.getType() == null ? "" : mapping.getType().trim().toLowerCase(Locale.ROOT);
+        switch (type) {
+            case "string": {
+                String text = numberText(value);
+                if (mapping.getEnumMap() != null && mapping.getEnumMap().containsKey(text)) {
+                    text = mapping.getEnumMap().get(text);
+                }
+                return TransportProtos.KeyValueProto.newBuilder()
+                        .setKey(key)
+                        .setType(TransportProtos.KeyValueType.STRING_V)
+                        .setStringV(text)
+                        .build();
+            }
+            case "boolean":
+                return TransportProtos.KeyValueProto.newBuilder()
+                        .setKey(key)
+                        .setType(TransportProtos.KeyValueType.BOOLEAN_V)
+                        .setBoolV(value != 0)
+                        .build();
+            default:
+                double scale = mapping.getScale() != null ? mapping.getScale() : 1.0;
+                return kv(key, value * scale);
+        }
+    }
+
+    /** 数值转文本：整数值不带小数位，便于枚举匹配。 */
+    private static String numberText(double value) {
+        if (!Double.isInfinite(value) && value == Math.rint(value) && Math.abs(value) < 1e15) {
+            return String.valueOf((long) value);
+        }
+        return String.valueOf(value);
     }
 
     private static TransportProtos.KeyValueProto kv(String key, double value) {

@@ -2,6 +2,7 @@ package org.thingsboard.server.transport.sl651;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.thingsboard.server.common.data.device.profile.Sl651ElementMappingConfig;
 import org.thingsboard.server.gen.transport.TransportProtos;
 
 import java.util.LinkedHashMap;
@@ -113,6 +114,54 @@ class Sl651KvBuilderTest {
         assertEquals(Sl651KvBuilder.KeyMode.DUAL, Sl651KvBuilder.KeyMode.fromConfig("whatever"));
         assertEquals(Sl651KvBuilder.KeyMode.RAW, Sl651KvBuilder.KeyMode.fromConfig("RAW"));
         assertEquals(Sl651KvBuilder.KeyMode.MAPPED, Sl651KvBuilder.KeyMode.fromConfig("mapped"));
+    }
+
+    @Test
+    void profileMapping_winsOverDatabaseAndAppliesScale() {
+        SL651Frame frame = parse(MULTI_POINT_FRAME_HEX);
+        Sl651ElementMappingConfig profile = new Sl651ElementMappingConfig();
+        profile.setIdentifier("2710");
+        profile.setKey("ph");
+        profile.setScale(0.1);
+
+        List<TransportProtos.KeyValueProto> kv = Sl651KvBuilder.build(frame,
+                guide -> guide == 0x27 ? "e01232" : null, null, Sl651KvBuilder.KeyMode.DUAL, List.of(profile));
+
+        Map<String, Double> map = toMap(kv);
+        assertEquals(12.0, map.get("2708"), 1e-9);
+        assertEquals(1234.0, map.get("2710"), 1e-9);
+        assertEquals(12.0, map.get("e01232"), 1e-9, "未配置型号映射的要素回退数据库映射");
+        assertEquals(123.4, map.get("ph"), 1e-9, "型号映射优先并按缩放系数转换");
+    }
+
+    @Test
+    void profileMapping_stringWithEnum() {
+        SL651Frame frame = parse(MULTI_POINT_FRAME_HEX);
+        Sl651ElementMappingConfig profile = new Sl651ElementMappingConfig();
+        profile.setIdentifier("2708");
+        profile.setKey("state");
+        profile.setType("string");
+        profile.setEnumMap(Map.of("12", "normal"));
+
+        List<TransportProtos.KeyValueProto> kv = Sl651KvBuilder.build(frame, null, null,
+                Sl651KvBuilder.KeyMode.MAPPED, List.of(profile));
+
+        assertEquals(List.of("state"), keys(kv));
+        assertEquals(TransportProtos.KeyValueType.STRING_V, kv.get(0).getType());
+        assertEquals("normal", kv.get(0).getStringV());
+    }
+
+    @Test
+    void profileMapping_withoutProvider_mappedModeKeepsBusinessKey() {
+        SL651Frame frame = parse(REAL_FRAME_HEX);
+        Sl651ElementMappingConfig profile = new Sl651ElementMappingConfig();
+        profile.setIdentifier("ff08");
+        profile.setKey("level");
+
+        List<TransportProtos.KeyValueProto> kv = Sl651KvBuilder.build(frame, null, null,
+                Sl651KvBuilder.KeyMode.MAPPED, List.of(profile));
+
+        assertEquals(List.of("level"), keys(kv), "仅有型号映射时 mapped 模式不得退化为原始键");
     }
 
     private SL651Frame parse(String hex) {

@@ -318,10 +318,23 @@ export interface SnmpMapping {
   dataType: DataType;
 }
 
+export interface Sl651ElementMappingConfig {
+  identifier?: string;
+  key?: string;
+  type?: string;
+  scale?: number;
+  unit?: string;
+  enumMap?: { [key: string]: string };
+}
+
 export interface Sl651DeviceProfileTransportConfiguration {
   telemetryKeyPrefix?: string;
   statusReportAsAttribute?: boolean;
   reportTypes?: string[];
+  elementMappings?: Sl651ElementMappingConfig[];
+  serializeNonEcho?: boolean;
+  rpcTimeoutMs?: number;
+  rpcRetryExpireGuardMs?: number;
 }
 
 export type DeviceProfileTransportConfigurations = DefaultDeviceProfileTransportConfiguration &

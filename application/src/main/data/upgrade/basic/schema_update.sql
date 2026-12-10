@@ -118,5 +118,7 @@ CREATE TABLE IF NOT EXISTS sl651_station (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_sl651_station_device ON sl651_station(device_id);
 CREATE INDEX IF NOT EXISTS ix_sl651_station_tenant ON sl651_station(tenant_id);
 CREATE INDEX IF NOT EXISTS ix_sl651_station_gateway ON sl651_station(gateway_device_id);
+-- 网关归属以 TB Created 关系与 device.additionalInfo.lastConnectedGateway 为准，本列仅作查询索引
+COMMENT ON COLUMN sl651_station.gateway_device_id IS '仅作查询索引；网关归属以 TB Created 关系与 device.additionalInfo.lastConnectedGateway 为准';
 
 -- SL651 STATION MAPPING END

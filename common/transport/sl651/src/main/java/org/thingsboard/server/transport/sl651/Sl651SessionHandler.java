@@ -45,6 +45,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -84,7 +87,10 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
     private final Sl651CommandEncoder commandEncoder = new Sl651CommandEncoder();
     private final AtomicInteger serialCounter = new AtomicInteger(0);
     private Sl651CommandEncoder.Header lastHeader;
-    private final Map<Integer, PendingRpc> pendingRpcBySerial = new ConcurrentHashMap<>();
+    /** pending 主键为 requestId：core 重试沿用同一 requestId，便于去重与替换 */
+    private final Map<Integer, PendingRpc> pendingByRequestId = new ConcurrentHashMap<>();
+    /** 帧内串号到 requestId 的索引，串号每次下发（含重试）重新分配 */
+    private final Map<Integer, Integer> serialToRequestId = new ConcurrentHashMap<>();
     private static final ZoneOffset SL651_ZONE = ZoneOffset.ofHours(8);
 
     private volatile Sl651DeviceProfileTransportConfiguration profileConfig = new Sl651DeviceProfileTransportConfiguration();
@@ -111,6 +117,8 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         // 按 SL651-2016 6.3.2.1 不做任何应答，由终端自行超时重发（最多 2 次）。
         if (!frame.isValid() || !frame.isCrcValid()) {
             log.debug("[{}] 丢弃无效帧: {}", address, frame.getMsg());
+            context.getTraceBuffer().record(frame.getTelemetryStationAddressString(), "UL",
+                    frame.getFunctionCode(), frame.getSerialNumber(), frame.getRawFrame(), "invalid");
             return;
         }
 
@@ -127,6 +135,8 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
             lastHeader = new Sl651CommandEncoder.Header(frame.getCenterStationAddress(),
                     frame.getTelemetryStationAddress(), frame.getPassword());
             pendingFrames.addLast(frame);
+            context.getTraceBuffer().record(station, "UL", frame.getFunctionCode(), frame.getSerialNumber(),
+                    frame.getRawFrame(), "auth");
             if (authPending.compareAndSet(false, true)) {
                 validateAndConnect(station);
             }
@@ -140,7 +150,23 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                 frame.getTelemetryStationAddress(), frame.getPassword());
         processFrame(frame);
         // M4：尝试把该帧对应到待回复的下行 RPC
-        completeRpcIfMatched(frame);
+        String matchedBy = completeRpcIfMatched(frame);
+        recordMatchMetric(station, matchedBy);
+        context.getTraceBuffer().record(station, "UL", frame.getFunctionCode(), frame.getSerialNumber(),
+                frame.getRawFrame(), matchedBy == null ? "unmatched" : matchedBy);
+    }
+
+    private void recordMatchMetric(String station, String matchedBy) {
+        if (matchedBy == null) {
+            context.getMetrics().increment(Sl651Metrics.UNMATCHED_FRAMES);
+            context.getMetrics().onStationAnomaly(station, false);
+        } else if ("serial".equals(matchedBy)) {
+            context.getMetrics().increment(Sl651Metrics.MATCH_SERIAL);
+        } else if ("window".equals(matchedBy)) {
+            context.getMetrics().increment(Sl651Metrics.MATCH_WINDOW);
+        } else {
+            context.getMetrics().increment(Sl651Metrics.MATCH_FUNCTION);
+        }
     }
 
     /**
@@ -206,6 +232,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                 matched = Sl651PasswordHasher.matches(info.getPreviousPasswordHmac(), context.getPasswordPepper(), password);
             }
             if (!matched) {
+                context.getMetrics().increment(Sl651Metrics.PASSWORD_FAIL);
                 rejectAuth(station, "帧密码校验失败", true);
                 return;
             }
@@ -222,6 +249,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         if (context.isLegacyWindowOpen()) {
             echoCapable = 0;
             legacyAuth = true;
+            context.getMetrics().increment(Sl651Metrics.LEGACY_AUTH);
             log.warn("[{}] 站{} 使用 legacy 认证（未配置密码或映射缺失）", address, station);
             validateLegacyToken(station);
             return;
@@ -248,6 +276,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                             return;
                         }
                         if (!context.getSessionRegistry().register(station, ctx, context.isReplaceOnConflict())) {
+                            context.getMetrics().increment(Sl651Metrics.SESSION_CONFLICT);
                             rejectAuth(station, "站码已在其他连接上活动", false);
                             return;
                         }
@@ -263,6 +292,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
     }
 
     private void rejectAuth(String station, String reason, boolean countFailure) {
+        context.getMetrics().increment(Sl651Metrics.AUTH_FAIL);
         if (countFailure) {
             context.getAuthFailureTracker().onFailure(station + "|" + remoteIp());
         }
@@ -301,6 +331,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                         if (inetAddress != null) {
                             context.getRateLimitService().onAuthSuccess(inetAddress);
                         }
+                        context.getMetrics().increment(Sl651Metrics.AUTH_SUCCESS);
                         log.info("[{}][{}] SL651 设备会话已建立, 站码={}, legacy={}", address, sessionId, station, legacyAuth);
                         drainPendingFrames();
                     }
@@ -330,11 +361,30 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         if (msg.getDeviceProfile() != null && msg.getDeviceProfile().getProfileData() != null
                 && msg.getDeviceProfile().getProfileData().getTransportConfiguration() instanceof Sl651DeviceProfileTransportConfiguration) {
             profileConfig = (Sl651DeviceProfileTransportConfiguration) msg.getDeviceProfile().getProfileData().getTransportConfiguration();
-            log.info("[{}] 应用 SL651 设备配置: statusAsAttr={}, 键前缀={}, 上报类型={}",
-                    address, profileConfig.isStatusReportAsAttribute(), profileConfig.getTelemetryKeyPrefix(), profileConfig.getReportTypes());
+            log.info("[{}] 应用 SL651 设备配置: statusAsAttr={}, 键前缀={}, 上报类型={}, 单飞行={}, 投递等待={}ms, 过期保护={}ms",
+                    address, profileConfig.isStatusReportAsAttribute(), profileConfig.getTelemetryKeyPrefix(),
+                    profileConfig.getReportTypes(), isSerializeNonEcho(), getRpcTimeoutMs(), getRpcRetryExpireGuardMs());
         } else {
             profileConfig = new Sl651DeviceProfileTransportConfiguration();
         }
+    }
+
+    /** 型号级单飞行开关：Profile 覆盖全局；null 表示沿用传输全局配置 */
+    private boolean isSerializeNonEcho() {
+        Boolean override = profileConfig.getSerializeNonEcho();
+        return override != null ? override : context.isSerializeNonEcho();
+    }
+
+    /** 型号级投递等待：非正值或 null 沿用全局配置 */
+    private long getRpcTimeoutMs() {
+        Long override = profileConfig.getRpcTimeoutMs();
+        return override != null && override > 0 ? override : context.getRpcTimeoutMs();
+    }
+
+    /** 型号级过期保护：负值或 null 沿用全局配置 */
+    private long getRpcRetryExpireGuardMs() {
+        Long override = profileConfig.getRpcRetryExpireGuardMs();
+        return override != null && override >= 0 ? override : context.getRpcRetryExpireGuardMs();
     }
 
     /**
@@ -428,7 +478,8 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                 frame,
                 context.getElementMappingProvider(),
                 profileConfig.getTelemetryKeyPrefix(),
-                context.getKeysMode());
+                context.getKeysMode(),
+                profileConfig.getElementMappings());
         if (log.isDebugEnabled()) {
             log.debug("[{}] 遥测键({} 组): {}", address, kvList.size(), kvList);
         }
@@ -452,9 +503,14 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
             return;
         }
         connected.set(false);
-        // 会话关闭：所有未完成的 RPC 以错误回执结束
-        pendingRpcBySerial.values().forEach(p -> sendErrorRpc(p.requestId, "SL651 会话已关闭"));
-        pendingRpcBySerial.clear();
+        // 会话关闭：取消所有超时任务，未完成的 RPC 以错误回执结束
+        pendingByRequestId.values().forEach(p -> {
+            cancelTimeout(p);
+            sendErrorRpc(p.requestId, "SL651 会话已关闭");
+        });
+        pendingByRequestId.clear();
+        serialToRequestId.clear();
+        refreshPendingGauge();
         try {
             transportService.process(sessionInfo, TransportActivityManager.SESSION_EVENT_MSG_CLOSED, TransportServiceCallback.EMPTY);
         } catch (Throwable e) {
@@ -485,22 +541,166 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
             return;
         }
 
-        if (context.isSerializeNonEcho() && echoCapable != 1 && !pendingRpcBySerial.isEmpty()) {
+        int functionCode = rpcMethod.getFunctionCode();
+        byte[] params = rpcRequest.getParams() != null ? rpcRequest.getParams().getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
+
+        // 控制类命令重放防护：指纹=站码+功能码+载荷哈希；同一 requestId 视为 core 重试，放行
+        if (rpcMethod.isReplaySensitive()
+                && !context.getReplayGuard().allow(
+                        Sl651ReplayGuard.fingerprint(stationCode, functionCode, rpcRequest.getParams()),
+                        rpcRequest.getRequestId())) {
+            log.warn("[{}] 拦截重复控制命令（重放防护）: method={}, requestId={}",
+                    address, methodName, rpcRequest.getRequestId());
+            context.getMetrics().increment(Sl651Metrics.REPLAY_BLOCKED);
+            sendErrorRpc(rpcRequest.getRequestId(), "Duplicate control command blocked by SL651 replay guard");
+            return;
+        }
+
+        // 核心重试会沿用同一 requestId：先移除旧 pending（新 attempt 重新分配串号），
+        // 旧串号的迟到应答自然变成「未匹配帧」。
+        removePendingByRequestId(rpcRequest.getRequestId());
+
+        if (isSerializeNonEcho() && echoCapable != 1 && !pendingByRequestId.isEmpty()) {
             sendErrorRpc(rpcRequest.getRequestId(), "SL651 终端串行忙碌，请稍后重试");
             return;
         }
-        int functionCode = rpcMethod.getFunctionCode();
-        byte[] params = rpcRequest.getParams() != null ? rpcRequest.getParams().getBytes(java.nio.charset.StandardCharsets.UTF_8) : null;
-        int serialNumber = serialCounter.incrementAndGet() & 0xFFFF;
+        int serialNumber = allocateSerialNumber();
+        if (serialNumber < 0) {
+            log.warn("[{}] SL651 串号已耗尽，拒绝下发 RPC: method={}", address, methodName);
+            sendErrorRpc(rpcRequest.getRequestId(), "SL651 serial number exhausted");
+            return;
+        }
         byte[] command = commandEncoder.build(lastHeader, functionCode, serialNumber, params);
+        context.getTraceBuffer().record(stationCode, "DL", functionCode, serialNumber, command, "rpc:" + methodName);
         ctx.channel().writeAndFlush(Unpooled.wrappedBuffer(command));
         log.info("[{}] 下发 SL651 命令: method={}, 功能码=0x{:02X}, 流水号=0x{:04X}", address, methodName, functionCode, serialNumber);
 
-        // 记录投递状态给核心
-        transportService.process(sessionInfo, rpcRequest, RpcStatus.DELIVERED, true, TransportServiceCallback.EMPTY);
-        // 登记待回复 RPC：以流水号为主键，避免同功能码并发时互相覆盖
-        pendingRpcBySerial.put(serialNumber,
-                new PendingRpc(rpcRequest.getRequestId(), serialNumber, rpcMethod, System.currentTimeMillis()));
+        // 写通道成功：仅持久化 RPC（或调试模式）上报 SENT；非持久化默认跳过，减少状态消息与持久化写入
+        if (rpcRequest.getPersisted() || context.isRpcReportSent()) {
+            transportService.process(sessionInfo, rpcRequest, RpcStatus.SENT, TransportServiceCallback.EMPTY);
+        }
+
+        long now = System.currentTimeMillis();
+        long expirationTime = rpcRequest.getExpirationTime() > 0 ? rpcRequest.getExpirationTime() : 0L;
+        PendingRpc pending = new PendingRpc(rpcRequest.getRequestId(), serialNumber, rpcMethod, now,
+                expirationTime, rpcRequest);
+        long remainingLife = expirationTime > 0 ? expirationTime - now : Long.MAX_VALUE;
+        // 剩余寿命已不足保护窗口：直接以 EXPIRED 结束，不安排超时，也不再触发重试
+        if (remainingLife <= getRpcRetryExpireGuardMs()) {
+            log.info("[{}] RPC {} 剩余寿命 {}ms 不足保护窗口，直接上报 EXPIRED", address, rpcRequest.getRequestId(), remainingLife);
+            context.getMetrics().recordRpcLatency(0);
+            reportExpired(pending);
+            return;
+        }
+        pendingByRequestId.put(pending.requestId, pending);
+        serialToRequestId.put(serialNumber, pending.requestId);
+        refreshPendingGauge();
+        long delay = Math.min(Math.max(getRpcTimeoutMs(), context.getRpcRetryMinIntervalMs()), remainingLife);
+        scheduleRpcTimeout(pending, delay);
+    }
+
+    /**
+     * 轮转分配 16 位串号，跳过在用串号；无可用串号返回 -1（不覆盖已有映射）。
+     */
+    private int allocateSerialNumber() {
+        for (int i = 0; i < 0xFFFF; i++) {
+            int serial = serialCounter.incrementAndGet() & 0xFFFF;
+            if (serial == 0) {
+                continue;
+            }
+            if (!serialToRequestId.containsKey(serial)) {
+                return serial;
+            }
+        }
+        return -1;
+    }
+
+    private void scheduleRpcTimeout(PendingRpc pending, long delayMs) {
+        Runnable task = () -> onRpcTimeout(pending.requestId);
+        ChannelHandlerContext channel = channelCtx != null ? channelCtx : ctx;
+        if (channel != null) {
+            try {
+                pending.timeoutFuture = channel.executor().schedule(task, delayMs, TimeUnit.MILLISECONDS);
+                return;
+            } catch (RejectedExecutionException e) {
+                log.warn("[{}] 调度 RPC 超时任务失败: requestId={}", address, pending.requestId);
+            }
+        }
+        try {
+            // 降级：通道未就绪时用 Netty 全局调度器，保证 pending 仍能按时清理
+            pending.timeoutFuture = io.netty.util.concurrent.GlobalEventExecutor.INSTANCE
+                    .schedule(task, delayMs, TimeUnit.MILLISECONDS);
+        } catch (RejectedExecutionException e) {
+            log.warn("[{}] 调度 RPC 超时任务失败(降级): requestId={}", address, pending.requestId);
+        }
+    }
+
+    /**
+     * 响应等待到期：原子移除 pending 后按剩余寿命决定上报 TIMEOUT（核心可重试）或 EXPIRED（不重试）。
+     * 若 pending 已被应答完成或重试替换，直接返回，保证只上报一次。
+     */
+    private void onRpcTimeout(int requestId) {
+        PendingRpc pending = pendingByRequestId.remove(requestId);
+        if (pending == null) {
+            return;
+        }
+        serialToRequestId.remove(pending.serialNumber, requestId);
+        refreshPendingGauge();
+        context.getMetrics().recordRpcLatency(System.currentTimeMillis() - pending.sentAt);
+        long remainingLife = pending.expirationTime > 0
+                ? pending.expirationTime - System.currentTimeMillis() : Long.MAX_VALUE;
+        if (remainingLife <= getRpcRetryExpireGuardMs()) {
+            reportExpired(pending);
+            return;
+        }
+        if (sessionInfo == null) {
+            return;
+        }
+        context.getMetrics().increment(Sl651Metrics.RETRY_COUNT);
+        context.getMetrics().onStationAnomaly(stationCode, true);
+        transportService.process(sessionInfo, pending.requestMsg, RpcStatus.TIMEOUT, TransportServiceCallback.EMPTY);
+        log.info("[{}] RPC {} 响应超时，已上报 TIMEOUT（剩余寿命 {}ms，由核心决定重试）",
+                address, requestId, remainingLife);
+    }
+
+    private void reportExpired(PendingRpc pending) {
+        context.getMetrics().increment(Sl651Metrics.RETRY_SUPPRESSED);
+        if (sessionInfo == null) {
+            return;
+        }
+        transportService.process(sessionInfo, pending.requestMsg, RpcStatus.EXPIRED, TransportServiceCallback.EMPTY);
+        log.info("[{}] RPC {} 已过期，上报 EXPIRED（不再重试）", address, pending.requestId);
+    }
+
+    private void removePendingByRequestId(int requestId) {
+        PendingRpc existing = pendingByRequestId.remove(requestId);
+        if (existing != null) {
+            serialToRequestId.remove(existing.serialNumber, requestId);
+            cancelTimeout(existing);
+        }
+        refreshPendingGauge();
+    }
+
+    private boolean removePending(PendingRpc pending) {
+        if (!pendingByRequestId.remove(pending.requestId, pending)) {
+            return false;
+        }
+        serialToRequestId.remove(pending.serialNumber, pending.requestId);
+        cancelTimeout(pending);
+        refreshPendingGauge();
+        return true;
+    }
+
+    private void refreshPendingGauge() {
+        context.getMetrics().setRpcPending(pendingByRequestId.size());
+    }
+
+    private void cancelTimeout(PendingRpc pending) {
+        ScheduledFuture<?> future = pending.timeoutFuture;
+        if (future != null) {
+            future.cancel(false);
+            pending.timeoutFuture = null;
+        }
     }
 
     /**
@@ -508,32 +708,34 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
      * 1. 优先按「流水号 + 应答功能码」匹配；
      * 2. 迁移期（legacy）保留功能码兜底，用于尚未回填流水号的终端。
      */
-    private void completeRpcIfMatched(SL651Frame frame) {
-        if (pendingRpcBySerial.isEmpty()) {
-            return;
+    private String completeRpcIfMatched(SL651Frame frame) {
+        if (pendingByRequestId.isEmpty()) {
+            return null;
         }
         int fc = frame.getFunctionCode();
         int serial = frame.getSerialNumber();
-        PendingRpc pending = pendingRpcBySerial.get(serial);
+        Integer requestId = serialToRequestId.get(serial);
+        PendingRpc pending = requestId != null ? pendingByRequestId.get(requestId) : null;
         if (pending != null && pending.method.getResponseFunctionCodes().contains(fc)) {
-            pendingRpcBySerial.remove(serial, pending);
-            replyRpc(pending, frame, "serial");
-            return;
+            if (removePending(pending)) {
+                replyRpc(pending, frame, "serial");
+                return "serial";
+            }
+            return null;
         }
         if (context.isLegacyMatchFallbackEnabled()) {
-            for (Map.Entry<Integer, PendingRpc> entry : pendingRpcBySerial.entrySet()) {
-                PendingRpc candidate = entry.getValue();
-                if (candidate.method.getResponseFunctionCodes().contains(fc)
-                        && pendingRpcBySerial.remove(entry.getKey(), candidate)) {
+            for (PendingRpc candidate : pendingByRequestId.values()) {
+                if (candidate.method.getResponseFunctionCodes().contains(fc) && removePending(candidate)) {
                     replyRpc(candidate, frame, "function-code");
-                    return;
+                    return "function-code";
                 }
             }
-            return;
+            return null;
         }
-        if (context.isWindowMatchEnabled()) {
-            tryWindowMatch(frame);
+        if (context.isWindowMatchEnabled() && tryWindowMatch(frame)) {
+            return "window";
         }
+        return null;
     }
 
     /**
@@ -541,10 +743,10 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
      * 要求 pending 恰好一条、应答功能码匹配、帧时间可解析且足够新。
      */
     private boolean tryWindowMatch(SL651Frame frame) {
-        if (pendingRpcBySerial.size() != 1) {
+        if (pendingByRequestId.size() != 1) {
             return false;
         }
-        PendingRpc candidate = pendingRpcBySerial.values().iterator().next();
+        PendingRpc candidate = pendingByRequestId.values().iterator().next();
         if (!candidate.method.getResponseFunctionCodes().contains(frame.getFunctionCode())) {
             return false;
         }
@@ -554,6 +756,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         }
         long frameTime = parseFrameTime(frame);
         if (frameTime <= 0) {
+            context.getMetrics().increment(Sl651Metrics.WINDOW_NO_TIME);
             log.debug("[{}] 窗口匹配拒绝：帧缺少可解析时间, 流水号=0x{:04X}",
                     address, frame.getSerialNumber());
             return false;
@@ -562,7 +765,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
                 || frameTime < candidate.sentAt - context.getRpcWindowMs()) {
             return false;
         }
-        if (pendingRpcBySerial.remove(candidate.serialNumber, candidate)) {
+        if (removePending(candidate)) {
             replyRpc(candidate, frame, "window");
             return true;
         }
@@ -587,6 +790,7 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
     }
 
     private void replyRpc(PendingRpc pending, SL651Frame frame, String matchedBy) {
+        context.getMetrics().recordRpcLatency(System.currentTimeMillis() - pending.sentAt);
         String payload = buildRpcPayload(frame);
         TransportProtos.ToDeviceRpcResponseMsg response = TransportProtos.ToDeviceRpcResponseMsg.newBuilder()
                 .setRequestId(pending.requestId)
@@ -647,12 +851,19 @@ public class Sl651SessionHandler extends SimpleChannelInboundHandler<SL651Frame>
         final int serialNumber;
         final Sl651RpcMethod method;
         final long sentAt;
+        /** 核心下发的过期时间（epoch ms），<=0 表示无过期时间 */
+        final long expirationTime;
+        final TransportProtos.ToDeviceRpcRequestMsg requestMsg;
+        volatile ScheduledFuture<?> timeoutFuture;
 
-        PendingRpc(int requestId, int serialNumber, Sl651RpcMethod method, long sentAt) {
+        PendingRpc(int requestId, int serialNumber, Sl651RpcMethod method, long sentAt,
+                   long expirationTime, TransportProtos.ToDeviceRpcRequestMsg requestMsg) {
             this.requestId = requestId;
             this.serialNumber = serialNumber;
             this.method = method;
             this.sentAt = sentAt;
+            this.expirationTime = expirationTime;
+            this.requestMsg = requestMsg;
         }
     }
 

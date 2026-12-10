@@ -1252,6 +1252,33 @@ transport:
         freshness-ms: "${SL651_RPC_WINDOW_FRESHNESS_MS:300000}"
       window-ms: "${SL651_RPC_WINDOW_MS:5000}"
       serialize-non-echo: "${SL651_RPC_SERIALIZE_NON_ECHO:false}"
+      # 重试次数与策略以 actors.rpc.max_retries / submit_strategy 为准，transport 不维护重试次数
+      # 下行 RPC 响应等待时间（毫秒），超时后上报 TIMEOUT 由核心决定是否重试
+      timeout-ms: "${SL651_RPC_TIMEOUT_MS:15000}"
+      retry:
+        # TIMEOUT 上报的最小间隔（毫秒），避免核心重试后立即再次超时形成紧循环
+        min-interval-ms: "${SL651_RPC_RETRY_MIN_INTERVAL_MS:1000}"
+        # 剩余寿命保护窗口（毫秒）：剩余寿命不超过该值时上报 EXPIRED 而非 TIMEOUT，不再触发重试
+        expire-guard-ms: "${SL651_RPC_RETRY_EXPIRE_GUARD_MS:500}"
+      # 调试开关：为 true 时对非持久化 RPC 也上报 SENT（默认仅持久化 RPC 上报，减少状态写入）
+      report-sent: "${SL651_RPC_REPORT_SENT:false}"
+    # 控制类命令（改密 0x49 / 校时 0x4A）重放防护
+    replay:
+      # 重放指纹（站码+功能码+载荷哈希）缓存 TTL（毫秒）；0 表示关闭
+      cache-ttl-ms: "${SL651_REPLAY_CACHE_TTL_MS:300000}"
+    # 协议追踪：按站码保留最近若干帧原始报文（密码字段脱敏），用于定位未匹配/超时问题
+    trace:
+      # 默认关闭；开启后按采样率记录，关闭时零开销
+      enabled: "${SL651_TRACE_ENABLED:false}"
+      # 采样率 0~1，默认 0.1
+      sample-rate: "${SL651_TRACE_SAMPLE_RATE:0.1}"
+      # 全局帧数上限与单站帧数上限
+      max-frames-total: "${SL651_TRACE_MAX_FRAMES_TOTAL:100000}"
+      max-frames-per-station: "${SL651_TRACE_MAX_FRAMES_PER_STATION:100}"
+      # 追踪数据总内存上限（字节，按 hex 文本近似估算）
+      max-bytes: "${SL651_TRACE_MAX_BYTES:67108864}"
+      # 保留时长（毫秒），0 表示不按时间淘汰
+      retention-ms: "${SL651_TRACE_RETENTION_MS:600000}"
     # 是否把原始帧写入设备属性 rawFrame（默认关闭，避免密码与写放大）
     rawframe:
       store: "${SL651_RAWFRAME_STORE:false}"

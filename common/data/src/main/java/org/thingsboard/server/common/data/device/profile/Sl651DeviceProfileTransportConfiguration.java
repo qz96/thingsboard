@@ -49,6 +49,27 @@ public class Sl651DeviceProfileTransportConfiguration implements DeviceProfileTr
      */
     private List<String> reportTypes = new ArrayList<>();
 
+    /**
+     * 型号级要素映射：优先于 sl_element_mapping 表，支持业务键、类型、缩放与枚举。
+     */
+    private List<Sl651ElementMappingConfig> elementMappings = new ArrayList<>();
+
+    /**
+     * 单飞行开关（型号级）：null 表示沿用传输全局配置 transport.sl651.rpc.serialize-non-echo；
+     * true 表示非回显终端串行下发，false 表示并发。
+     */
+    private Boolean serializeNonEcho;
+
+    /**
+     * 投递/响应等待（毫秒，型号级）：null 或非正值沿用传输全局 transport.sl651.rpc.timeout-ms。
+     */
+    private Long rpcTimeoutMs;
+
+    /**
+     * 过期保护窗口（毫秒，型号级）：null 或负值沿用传输全局 transport.sl651.rpc.retry.expire-guard-ms。
+     */
+    private Long rpcRetryExpireGuardMs;
+
     @Override
     public DeviceTransportType getType() {
         return DeviceTransportType.SL651;

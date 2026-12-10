@@ -74,6 +74,13 @@ public enum Sl651RpcMethod {
     }
 
     /**
+     * 是否为会改变终端状态的控制类命令（改密、校时），需要重放防护。
+     */
+    public boolean isReplaySensitive() {
+        return this == CHANGE_PASSWORD || this == ADJUST_CLOCK;
+    }
+
+    /**
      * 按 methodName 查找映射；不存在则返回空
      */
     public static Optional<Sl651RpcMethod> find(String methodName) {

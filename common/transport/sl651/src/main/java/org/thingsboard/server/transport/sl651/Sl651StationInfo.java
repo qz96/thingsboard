@@ -34,6 +34,7 @@ public class Sl651StationInfo {
     private String stationCode;
     private UUID tenantId;
     private UUID deviceId;
+    /** 仅作查询索引；网关归属以 TB Created 关系与 device.additionalInfo.lastConnectedGateway 为准 */
     private UUID gatewayDeviceId;
     /** TB 设备 ACCESS_TOKEN，仅内部使用，不写日志 */
     private String accessToken;

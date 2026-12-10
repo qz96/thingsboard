@@ -19,6 +19,7 @@ import {
   ControlValueAccessor,
   NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
+  UntypedFormArray,
   UntypedFormBuilder,
   UntypedFormControl,
   UntypedFormGroup,
@@ -56,6 +57,8 @@ export class Sl651DeviceProfileTransportConfigurationComponent implements Contro
   disabled: boolean;
 
   private propagateChange = (v: any) => { };
+  /** 保留未在表单中展示的型号级字段（如 rpcTimeoutMs），避免保存时丢失 */
+  private currentValue: Sl651DeviceProfileTransportConfiguration = {};
 
   constructor(private store: Store<AppState>,
               private fb: UntypedFormBuilder,
@@ -73,13 +76,33 @@ export class Sl651DeviceProfileTransportConfigurationComponent implements Contro
     this.sl651DeviceProfileTransportConfigurationFormGroup = this.fb.group({
       telemetryKeyPrefix: [null],
       statusReportAsAttribute: [true],
-      reportTypesText: [null]
+      reportTypesText: [null],
+      elementMappings: this.fb.array([])
     });
     this.sl651DeviceProfileTransportConfigurationFormGroup.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(() => {
       this.updateModel();
     });
+    this.writeValue(this.currentValue);
+  }
+
+  get elementMappings(): UntypedFormArray {
+    return this.sl651DeviceProfileTransportConfigurationFormGroup.get('elementMappings') as UntypedFormArray;
+  }
+
+  addElementMapping(): void {
+    this.elementMappings.push(this.fb.group({
+      identifier: [null],
+      key: [null],
+      type: ['number'],
+      scale: [1],
+      unit: [null]
+    }));
+  }
+
+  removeElementMapping(index: number): void {
+    this.elementMappings.removeAt(index);
   }
 
   setDisabledState(isDisabled: boolean): void {
@@ -95,9 +118,19 @@ export class Sl651DeviceProfileTransportConfigurationComponent implements Contro
   }
 
   writeValue(value: Sl651DeviceProfileTransportConfiguration | null): void {
+        this.currentValue = value ?? {};
         if (!this.sl651DeviceProfileTransportConfigurationFormGroup) {
             return;
         }
+        const mappings = this.elementMappings;
+        mappings.clear({emitEvent: false});
+        (this.currentValue.elementMappings ?? []).forEach(mapping => mappings.push(this.fb.group({
+            identifier: [mapping.identifier ?? null],
+            key: [mapping.key ?? null],
+            type: [mapping.type ?? 'number'],
+            scale: [mapping.scale ?? 1],
+            unit: [mapping.unit ?? null]
+        }), {emitEvent: false}));
         this.sl651DeviceProfileTransportConfigurationFormGroup.patchValue({
             telemetryKeyPrefix: value?.telemetryKeyPrefix ?? 'sl651',
             statusReportAsAttribute: value?.statusReportAsAttribute ?? true,
@@ -121,13 +154,32 @@ export class Sl651DeviceProfileTransportConfigurationComponent implements Contro
             return;
         }
         const raw = this.sl651DeviceProfileTransportConfigurationFormGroup.getRawValue();
+        const existingMappings = this.currentValue.elementMappings ?? [];
+        const elementMappings = (raw.elementMappings || [])
+      .filter((mapping: any) => mapping?.identifier?.trim() && mapping?.key?.trim())
+      .map((mapping: any) => {
+        const identifier = String(mapping.identifier).trim().toUpperCase();
+        const existing = existingMappings.find(item => (item.identifier ?? '').trim().toUpperCase() === identifier);
+        const scale = mapping.scale === null || mapping.scale === undefined || mapping.scale === ''
+          ? 1 : Number(mapping.scale);
+        return {
+          ...(existing?.enumMap ? {enumMap: existing.enumMap} : {}),
+          identifier,
+          key: String(mapping.key).trim(),
+          type: mapping.type || 'number',
+          scale: Number.isFinite(scale) ? scale : 1,
+          unit: mapping.unit || null
+        };
+      });
         const configuration: Sl651DeviceProfileTransportConfiguration = {
+      ...this.currentValue,
       telemetryKeyPrefix: raw.telemetryKeyPrefix || 'sl651',
       statusReportAsAttribute: raw.statusReportAsAttribute,
       reportTypes: (raw.reportTypesText || '')
         .split(/[,，\s]+/)
         .map((item: string) => item.trim())
-        .filter((item: string) => item.length > 0)
+        .filter((item: string) => item.length > 0),
+      elementMappings
     };
     (configuration as any).type = DeviceTransportType.SL651;
     this.propagateChange(configuration);

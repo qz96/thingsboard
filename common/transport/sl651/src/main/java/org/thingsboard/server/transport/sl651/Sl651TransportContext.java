@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.thingsboard.server.common.stats.StatsFactory;
 import org.thingsboard.server.common.transport.TransportContext;
 
 import java.time.Instant;
@@ -54,6 +55,10 @@ public class Sl651TransportContext extends TransportContext {
      */
     @Autowired(required = false)
     private Sl651StationService stationService;
+
+    /** TB 指标工厂（可选）：存在时把 SL651 固定基数计数器桥接到 TB 指标体系 */
+    @Autowired(required = false)
+    private StatsFactory statsFactory;
 
     @Value("${transport.sl651.auth.mode:legacy}")
     private String authMode;
@@ -94,13 +99,76 @@ public class Sl651TransportContext extends TransportContext {
     @Value("${transport.sl651.rpc.serialize-non-echo:false}")
     private boolean rpcSerializeNonEcho;
 
+    /** 下行 RPC 响应等待时间（毫秒）：超过后上报 TIMEOUT，由 core 决定是否重试 */
+    @Value("${transport.sl651.rpc.timeout-ms:15000}")
+    private long rpcTimeoutMs;
+
+    /** TIMEOUT 上报的最小间隔（毫秒）：防止核心重试后立即再次超时造成紧循环 */
+    @Value("${transport.sl651.rpc.retry.min-interval-ms:1000}")
+    private long rpcRetryMinIntervalMs;
+
+    /** 剩余寿命保护窗口（毫秒）：RPC 剩余寿命不超过该值时上报 EXPIRED 而非 TIMEOUT，不触发重试 */
+    @Value("${transport.sl651.rpc.retry.expire-guard-ms:500}")
+    private long rpcRetryExpireGuardMs;
+
+    /** 调试开关：为 true 时对非持久化 RPC 也上报 SENT，便于观察状态流转 */
+    @Value("${transport.sl651.rpc.report-sent:false}")
+    private boolean rpcReportSent;
+
+    // ==================== 与 TB 核心 actors.rpc.* 对齐（只读，用于校验与启动日志） ====================
+
+    /** 核心 RPC 重试上限：重试次数由 core 控制，transport 只负责上报 TIMEOUT/EXPIRED */
+    @Value("${actors.rpc.max_retries:5}")
+    private int actorsRpcMaxRetries;
+
+    @Value("${actors.rpc.submit_strategy:BURST}")
+    private String actorsRpcSubmitStrategy;
+
+    /** SL651 transport 是否启用：用于决定 RPC 策略冲突是拒绝启动还是仅告警 */
+    @Value("${transport.sl651.enabled:true}")
+    private boolean transportEnabled;
+
+    /** 控制类命令重放指纹缓存 TTL（毫秒）；0 表示关闭重放防护 */
+    @Value("${transport.sl651.replay.cache-ttl-ms:300000}")
+    private long replayCacheTtlMs;
+
+    // ==================== 协议追踪 ====================
+
+    @Value("${transport.sl651.trace.enabled:false}")
+    private boolean traceEnabled;
+
+    @Value("${transport.sl651.trace.sample-rate:0.1}")
+    private double traceSampleRate;
+
+    @Value("${transport.sl651.trace.max-frames-total:100000}")
+    private int traceMaxFramesTotal;
+
+    @Value("${transport.sl651.trace.max-frames-per-station:100}")
+    private int traceMaxFramesPerStation;
+
+    @Value("${transport.sl651.trace.max-bytes:67108864}")
+    private long traceMaxBytes;
+
+    @Value("${transport.sl651.trace.retention-ms:600000}")
+    private long traceRetentionMs;
+
     private final Sl651SessionRegistry sessionRegistry = new Sl651SessionRegistry();
     private volatile Sl651AuthFailureTracker authFailureTracker =
             new Sl651AuthFailureTracker(5, 300000);
+    private volatile Sl651ReplayGuard replayGuard = new Sl651ReplayGuard(300000);
+    private volatile Sl651TraceBuffer traceBuffer = new Sl651TraceBuffer(false, 100000, 100, 67108864, 600000, 0.1);
+    private volatile Sl651Metrics metrics = new Sl651Metrics(null);
 
     @PostConstruct
     public void initSl651Auth() {
         authFailureTracker = new Sl651AuthFailureTracker(authLockoutFailures, authLockoutWindowMs);
+        replayGuard = new Sl651ReplayGuard(replayCacheTtlMs);
+        traceBuffer = new Sl651TraceBuffer(traceEnabled, traceMaxFramesTotal, traceMaxFramesPerStation,
+                traceMaxBytes, traceRetentionMs, traceSampleRate);
+        metrics = new Sl651Metrics(statsFactory);
+        if (statsFactory != null) {
+            statsFactory.createGauge("sl651", "trace.dropped", traceBuffer, Sl651TraceBuffer::getDroppedCount);
+        }
         validateConfig();
         if (isLegacyMode() && (legacyWindowEnd == null || legacyWindowEnd.isBlank())) {
             log.warn("SL651 legacy 认证窗口未设置结束时间，建议尽快配置 transport.sl651.auth.legacy_window_end");
@@ -131,6 +199,47 @@ public class Sl651TransportContext extends TransportContext {
         }
         if (isAuthEnforce() && stationService == null) {
             throw new IllegalStateException("SL651 auth.mode=enforce 必须注入 Sl651StationService");
+        }
+        if (rpcTimeoutMs <= 0) {
+            throw new IllegalStateException("transport.sl651.rpc.timeout-ms 必须为正数，当前: " + rpcTimeoutMs);
+        }
+        if (rpcRetryMinIntervalMs < 0) {
+            throw new IllegalStateException("transport.sl651.rpc.retry.min-interval-ms 不能为负数，当前: " + rpcRetryMinIntervalMs);
+        }
+        if (rpcRetryExpireGuardMs < 0) {
+            throw new IllegalStateException("transport.sl651.rpc.retry.expire-guard-ms 不能为负数，当前: " + rpcRetryExpireGuardMs);
+        }
+        if (replayCacheTtlMs < 0) {
+            throw new IllegalStateException("transport.sl651.replay.cache-ttl-ms 不能为负数，当前: " + replayCacheTtlMs);
+        }
+        if (traceSampleRate < 0 || traceSampleRate > 1) {
+            throw new IllegalStateException("transport.sl651.trace.sample-rate 必须在 0~1 之间，当前: " + traceSampleRate);
+        }
+        if (traceMaxFramesTotal < 0 || traceMaxFramesPerStation < 0 || traceMaxBytes < 0 || traceRetentionMs < 0) {
+            throw new IllegalStateException("transport.sl651.trace.* 的帧数/内存/保留时长上限不能为负数");
+        }
+        // 对齐检查：过期保护窗口不得吞掉全部超时，否则核心重试永远不会发生
+        if (rpcRetryExpireGuardMs >= rpcTimeoutMs) {
+            log.warn("transport.sl651.rpc.retry.expire-guard-ms({}) >= timeout-ms({})，"
+                            + "所有超时会直接判定为 EXPIRED，核心重试不会发生",
+                    rpcRetryExpireGuardMs, rpcTimeoutMs);
+        }
+        // 重试只有一个 owner：core 按 actors.rpc.max_retries 与 msg.retries 重发；transport 仅上报 TIMEOUT
+        log.info("SL651 RPC 对齐: 重试上限={}（actors.rpc.max_retries）, submit_strategy={}, "
+                        + "投递等待={}ms, TIMEOUT 最小间隔={}ms, 过期保护={}ms",
+                actorsRpcMaxRetries, actorsRpcSubmitStrategy,
+                rpcTimeoutMs, rpcRetryMinIntervalMs, rpcRetryExpireGuardMs);
+        // 串行化只能有一个 owner：选定方案二（transport 站级串行），core 必须 BURST。
+        // 因为 SL651 不逐命令上报 DELIVERED，core 的 SEQUENTIAL_* 策略依赖 DELIVERED 推进，会挂起队列。
+        String strategy = actorsRpcSubmitStrategy == null ? ""
+                : actorsRpcSubmitStrategy.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!strategy.equals("BURST")) {
+            String message = "SL651 采用 transport 站级串行（方案二），要求 actors.rpc.submit_strategy=BURST，当前="
+                    + actorsRpcSubmitStrategy;
+            if (transportEnabled) {
+                throw new IllegalStateException(message + "；两者不可同时生效");
+            }
+            log.warn("{}（transport.sl651.enabled=false，仅告警）", message);
         }
     }
 
@@ -212,6 +321,34 @@ public class Sl651TransportContext extends TransportContext {
 
     public boolean isSerializeNonEcho() {
         return rpcSerializeNonEcho;
+    }
+
+    public long getRpcTimeoutMs() {
+        return rpcTimeoutMs;
+    }
+
+    public long getRpcRetryMinIntervalMs() {
+        return rpcRetryMinIntervalMs;
+    }
+
+    public long getRpcRetryExpireGuardMs() {
+        return rpcRetryExpireGuardMs;
+    }
+
+    public boolean isRpcReportSent() {
+        return rpcReportSent;
+    }
+
+    public Sl651ReplayGuard getReplayGuard() {
+        return replayGuard;
+    }
+
+    public Sl651TraceBuffer getTraceBuffer() {
+        return traceBuffer;
+    }
+
+    public Sl651Metrics getMetrics() {
+        return metrics;
     }
 
     public boolean isRawFrameStoreEnabled() {
