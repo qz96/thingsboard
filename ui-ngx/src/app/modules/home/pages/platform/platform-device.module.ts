@@ -25,6 +25,8 @@ import { RuleChainDistributionDialogComponent } from '@home/pages/platform/rule-
 import { CalculatedFieldLedgerComponent } from '@home/pages/platform/calculated-field-ledger.component';
 import { CalculatedFieldDetailDialogComponent } from '@home/pages/platform/calculated-field-detail-dialog.component';
 import { RegionAccountSelectDialogComponent } from '@home/pages/platform/region-account-select-dialog.component';
+import { Sl651StationsComponent } from '@home/pages/platform/sl651-stations.component';
+import { Sl651StationDialogComponent } from '@home/pages/platform/sl651-station-dialog.component';
 import { PlatformDeviceRoutingModule } from '@home/pages/platform/platform-device-routing.module';
 
 @NgModule({
@@ -35,7 +37,9 @@ import { PlatformDeviceRoutingModule } from '@home/pages/platform/platform-devic
     RuleChainDistributionDialogComponent,
     CalculatedFieldLedgerComponent,
     CalculatedFieldDetailDialogComponent,
-    RegionAccountSelectDialogComponent
+    RegionAccountSelectDialogComponent,
+    Sl651StationsComponent,
+    Sl651StationDialogComponent
   ],
   imports: [
     CommonModule,

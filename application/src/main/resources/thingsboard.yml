@@ -1210,7 +1210,91 @@ transport:
     max_request_timeout: "${HTTP_MAX_REQUEST_TIMEOUT:300000}"
     # Semi-colon-separated list of urlPattern=maxPayloadSize pairs that define max http request size for specified url pattern. After first match all other will be skipped
     max_payload_size: "${HTTP_TRANSPORT_MAX_PAYLOAD_SIZE_LIMIT_CONFIGURATION:/api/v1/*/rpc/**=65536;/api/v1/**=52428800}"
-  # Local MQTT transport parameters
+  # Local SL651 transport parameters
+  sl651:
+    # Enable/disable SL651 transport protocol.
+    enabled: "${SL651_ENABLED:true}"
+    # SL651 TCP bind-address
+    bind_address: "${SL651_BIND_ADDRESS:0.0.0.0}"
+    # SL651 TCP bind port
+    bind_port: "${SL651_BIND_PORT:8501}"
+    # SL651 读空闲超时（毫秒）：超过该时长未收到终端数据即断开连接
+    timeout: "${SL651_TIMEOUT:600000}"
+    mapping:
+      # 要素映射（sl_element_mapping 表）缓存 TTL（秒），到期惰性刷新；表缺失自动降级为原始标识符键
+      cache_ttl_seconds: "${SL651_MAPPING_CACHE_TTL:60}"
+      # 站码映射未命中时的负缓存 TTL（秒）
+      negative_cache_ttl_seconds: "${SL651_MAPPING_NEGATIVE_CACHE_TTL:5}"
+    auth:
+      # legacy = 允许 token=sl651+站码 的旧模式；enforce = 必须命中 sl651_station 且帧密码校验通过
+      mode: "${SL651_AUTH_MODE:legacy}"
+      # legacy 窗口结束时间（ISO-8601，例如 2026-12-31T00:00:00Z）；为空表示暂不关闭
+      legacy_window_end: "${SL651_AUTH_LEGACY_WINDOW_END:}"
+      password:
+        # 密码 HMAC 的服务端 pepper，enforce 模式必须配置
+        pepper: "${SL651_AUTH_PASSWORD_PEPPER:}"
+      lockout:
+        # 同一「站码+来源 IP」连续失败次数与统计窗口
+        failures: "${SL651_AUTH_LOCKOUT_FAILURES:5}"
+        window_ms: "${SL651_AUTH_LOCKOUT_WINDOW_MS:300000}"
+      ip_allowlist:
+        # 是否启用站级 IP 白名单（sl651_station.ip_allowlist）
+        enabled: "${SL651_AUTH_IP_ALLOWLIST_ENABLED:false}"
+    session:
+      # 同站码多连接策略：reject=拒绝新连接；replace=踢掉旧连接
+      conflict: "${SL651_SESSION_CONFLICT:reject}"
+    rpc:
+      # legacy-function=仅功能码兜底；serial=严格串号；mixed=串号优先 + 窗口回退
+      match-mode: "${SL651_RPC_MATCH_MODE:legacy-function}"
+      # 窗口匹配只允许与 mixed 组合，且必须开启 serialize-non-echo
+      window:
+        enabled: "${SL651_RPC_WINDOW_ENABLED:false}"
+        freshness-ms: "${SL651_RPC_WINDOW_FRESHNESS_MS:300000}"
+      window-ms: "${SL651_RPC_WINDOW_MS:5000}"
+      serialize-non-echo: "${SL651_RPC_SERIALIZE_NON_ECHO:false}"
+      # 重试次数与策略以 actors.rpc.max_retries / submit_strategy 为准，transport 不维护重试次数
+      # 下行 RPC 响应等待时间（毫秒），超时后上报 TIMEOUT 由核心决定是否重试
+      timeout-ms: "${SL651_RPC_TIMEOUT_MS:15000}"
+      retry:
+        # TIMEOUT 上报的最小间隔（毫秒），避免核心重试后立即再次超时形成紧循环
+        min-interval-ms: "${SL651_RPC_RETRY_MIN_INTERVAL_MS:1000}"
+        # 剩余寿命保护窗口（毫秒）：剩余寿命不超过该值时上报 EXPIRED 而非 TIMEOUT，不再触发重试
+        expire-guard-ms: "${SL651_RPC_RETRY_EXPIRE_GUARD_MS:500}"
+      # 调试开关：为 true 时对非持久化 RPC 也上报 SENT（默认仅持久化 RPC 上报，减少状态写入）
+      report-sent: "${SL651_RPC_REPORT_SENT:false}"
+    # 控制类命令（改密 0x49 / 校时 0x4A）重放防护
+    replay:
+      # 重放指纹（站码+功能码+载荷哈希）缓存 TTL（毫秒）；0 表示关闭
+      cache-ttl-ms: "${SL651_REPLAY_CACHE_TTL_MS:300000}"
+    # 协议追踪：按站码保留最近若干帧原始报文（密码字段脱敏），用于定位未匹配/超时问题
+    trace:
+      # 默认关闭；开启后按采样率记录，关闭时零开销
+      enabled: "${SL651_TRACE_ENABLED:false}"
+      # 采样率 0~1，默认 0.1
+      sample-rate: "${SL651_TRACE_SAMPLE_RATE:0.1}"
+      # 全局帧数上限与单站帧数上限
+      max-frames-total: "${SL651_TRACE_MAX_FRAMES_TOTAL:100000}"
+      max-frames-per-station: "${SL651_TRACE_MAX_FRAMES_PER_STATION:100}"
+      # 追踪数据总内存上限（字节，按 hex 文本近似估算）
+      max-bytes: "${SL651_TRACE_MAX_BYTES:67108864}"
+      # 保留时长（毫秒），0 表示不按时间淘汰
+      retention-ms: "${SL651_TRACE_RETENTION_MS:600000}"
+    # 是否把原始帧写入设备属性 rawFrame（默认关闭，避免密码与写放大）
+    rawframe:
+      store: "${SL651_RAWFRAME_STORE:false}"
+    keys:
+      # 遥测键模式：
+      #   dual   = 原始标识符键(FF08) + 表映射业务键(w21003)，默认（业务即插即用且可回溯）
+      #   mapped = 仅业务键（规则链无需翻译节点）
+      #   raw    = 仅原始键（最贴近 TB 原生，业务词汇由规则链按租户/目标自由翻译）
+      mode: "${SL651_KEYS_MODE:dual}"
+    ack:
+      # 是否对上行帧回确认帧（M2/M4 模式终端要求）
+      enabled: "${SL651_ACK_ENABLED:true}"
+      # 确认帧结束符：04=EOT 传输结束；1B=ESC 要求终端保持在线
+      terminator: "${SL651_ACK_TERMINATOR:04}"
+      # 不应答的功能码（十六进制逗号分隔），默认排除链路维持报 2F
+      exclude_function_codes: "${SL651_ACK_EXCLUDE_FC:2F}"
   mqtt:
     # Enable/disable mqtt transport protocol.
     enabled: "${MQTT_ENABLED:true}"
@@ -2244,6 +2328,7 @@ mqtt:
       # The actual delay is randomized within a range defined by multiplying the base delay by a factor between (1 - jitter_factor) and (1 + jitter_factor).
       # For example, a jitter_factor of 0.15 means the actual delay may vary by up to ±15% of the base delay.
       jitter_factor: "${TB_MQTT_CLIENT_RETRANSMISSION_JITTER_FACTOR:0.15}"
+
 iot-hub:
   base-url: "${IOT_HUB_BASE_URL:https://iot-hub.thingsboard.io}" # IoT Hub base URL for fetching published items, resources, etc.
   connect-timeout-sec: "${IOT_HUB_CONNECT_TIMEOUT_SEC:5}" # timeout in seconds to connect to IoT Hub server.

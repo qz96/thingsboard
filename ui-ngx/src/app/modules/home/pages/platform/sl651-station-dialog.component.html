@@ -1,0 +1,53 @@
+<!--
+
+    Copyright © 2016-2025 The Thingsboard Authors
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<h2 mat-dialog-title>{{ isCreate ? '新建 SL651 站码' : '发起密码轮换' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="flex flex-col gap-3">
+    <ng-container *ngIf="isCreate">
+      <mat-form-field appearance="outline">
+        <mat-label>站码</mat-label>
+        <input matInput formControlName="stationCode" maxlength="10" placeholder="10 位十六进制">
+        <mat-error *ngIf="form.get('stationCode').hasError('pattern')">站码必须是 10 位十六进制</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>设备名称</mat-label>
+        <input matInput formControlName="deviceName">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>设备 ACCESS_TOKEN</mat-label>
+        <input matInput formControlName="accessToken" placeholder="留空自动生成">
+      </mat-form-field>
+    </ng-container>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ isCreate ? '初始帧密码（可选）' : '新帧密码' }}</mat-label>
+      <input matInput type="number" formControlName="password" min="0" max="65535">
+      <mat-hint>0~65535 的整数</mat-hint>
+    </mat-form-field>
+    <mat-form-field appearance="outline" *ngIf="isCreate">
+      <mat-label>IP 白名单（可选）</mat-label>
+      <input matInput formControlName="ipAllowlist" placeholder="逗号分隔，支持 CIDR">
+    </mat-form-field>
+    <div class="tb-error" *ngIf="error">{{ error }}</div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" [disabled]="saving">取消</button>
+  <button mat-raised-button color="primary" (click)="save()" [disabled]="saving">
+    {{ saving ? '提交中…' : '确定' }}
+  </button>
+</mat-dialog-actions>

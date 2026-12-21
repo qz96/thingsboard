@@ -21,6 +21,7 @@ import { MenuId } from '@core/services/menu.models';
 import { PlatformDevicesComponent } from '@home/pages/platform/platform-devices.component';
 import { RuleChainLedgerComponent } from '@home/pages/platform/rule-chain-ledger.component';
 import { CalculatedFieldLedgerComponent } from '@home/pages/platform/calculated-field-ledger.component';
+import { Sl651StationsComponent } from '@home/pages/platform/sl651-stations.component';
 
 export const platformDeviceRoutes: Routes = [
   {
@@ -54,6 +55,17 @@ export const platformDeviceRoutes: Routes = [
       },
       auth: [Authority.SYS_ADMIN],
       title: '计算字段台账'
+    }
+  },
+  {
+    path: 'sl651Stations',
+    component: Sl651StationsComponent,
+    data: {
+      breadcrumb: {
+        menuId: MenuId.sl651_stations
+      },
+      auth: [Authority.SYS_ADMIN],
+      title: '站码管理'
     }
   }
 ];

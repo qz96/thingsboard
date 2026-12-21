@@ -2256,6 +2256,13 @@
   },
   "device-profile": {
     "device-profile": "Device profile",
+    "sl651-element-mappings": "Element mappings (profile-level, overrides DB mapping)",
+    "sl651-element-mapping-identifier": "Element ID",
+    "sl651-element-mapping-key": "Key",
+    "sl651-element-mapping-type": "Type",
+    "sl651-element-mapping-scale": "Scale",
+    "sl651-element-mapping-unit": "Unit",
+    "sl651-element-mapping-add": "Add mapping",
     "device-profiles": "Device profiles",
     "all-device-profiles": "All",
     "add": "Add device profile",
