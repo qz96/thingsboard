@@ -1,0 +1,29 @@
+# 本地验证专用配置（profile=local）
+#
+# 定位：仅解决"本地连不上 Kafka/Redis"的问题，数据库沿用升级前生产库的副本
+#      （lh_cloud_thingsboard_upg），缓存用进程内 caffeine，队列用内存队列。
+#      与中间件升级相关的代码改动（RBAC 安装流程、业务逻辑）都在本 profile 下验证。
+#
+# 激活方式：-Dspring.profiles.active=local（见 run-local.ps1 / run-local-install.ps1）
+# 说明：本文件会随 jar 打包，但不激活 local profile 时完全不生效，镜像侧零影响。
+#      服务器 Docker 部署仍使用 thingsboard.yml 的 ${ENV:default} 占位符 + 运行期注入的环境变量。
+#      username/password 不在此覆盖，继续沿用 thingsboard.yml 中的配置。
+
+spring:
+  datasource:
+    # 默认指向升级前生产库副本；需要换库时用环境变量覆盖
+    url: "${LOCAL_DB_URL:jdbc:postgresql://10.0.3.133:5500/lh_cloud_thingsboard_upg}"
+
+queue:
+  # 本地用内存队列，不依赖 Kafka
+  type: "in-memory"
+  prefix: ""
+
+cache:
+  # 本地用进程内缓存，不依赖 Redis
+  type: "caffeine"
+
+database:
+  ts:
+    # 副本库是普通 PostgreSQL（无 timescaledb 扩展）
+    type: "sql"

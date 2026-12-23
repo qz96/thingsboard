@@ -19,6 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -48,15 +50,29 @@ public class RbacDatabaseMigrator implements ApplicationRunner {
 
     private final JdbcTemplate jdbcTemplate;
     private final ResourceLoader resourceLoader;
+    private final Environment environment;
 
     @Autowired
-    public RbacDatabaseMigrator(JdbcTemplate jdbcTemplate, ResourceLoader resourceLoader) {
+    public RbacDatabaseMigrator(JdbcTemplate jdbcTemplate, ResourceLoader resourceLoader, Environment environment) {
         this.jdbcTemplate = jdbcTemplate;
         this.resourceLoader = resourceLoader;
+        this.environment = environment;
     }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        if (environment.acceptsProfiles(Profiles.of("install"))) {
+            log.info("Install profile detected: RBAC migration will be executed at the end of the installation");
+            return;
+        }
+        migrate();
+    }
+
+    /**
+     * 执行 RBAC 建表与种子数据迁移（幂等）。安装流程在核心建表完成后显式调用，
+     * 避免 ApplicationRunner 先于安装逻辑执行导致空库上 tenant 表不存在而中断安装。
+     */
+    public void migrate() throws Exception {
         long startTs = System.currentTimeMillis();
         log.info("Starting RBAC database migration (schema + seed data, idempotent)");
         executeSqlScript(RBAC_SCHEMA_SQL);

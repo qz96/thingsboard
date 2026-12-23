@@ -15,6 +15,7 @@ import org.thingsboard.server.service.install.DatabaseSchemaSettingsService;
 import org.thingsboard.server.service.install.EntityDatabaseSchemaService;
 import org.thingsboard.server.service.install.InstallScripts;
 import org.thingsboard.server.service.install.NoSqlKeyspaceService;
+import org.thingsboard.server.service.install.RbacDatabaseMigrator;
 import org.thingsboard.server.service.install.SystemDataLoaderService;
 import org.thingsboard.server.service.install.TsDatabaseSchemaService;
 import org.thingsboard.server.service.install.TsLatestDatabaseSchemaService;
@@ -76,6 +77,9 @@ public class ThingsboardInstallService {
     private InstallScripts installScripts;
 
     @Autowired
+    private RbacDatabaseMigrator rbacDatabaseMigrator;
+
+    @Autowired
     private DatabaseSchemaSettingsService databaseSchemaVersionService;
 
     public void performInstall() {
@@ -115,6 +119,8 @@ public class ThingsboardInstallService {
                     entityDatabaseSchemaService.generateClusterIdIfNotExist();
                     databaseSchemaVersionService.updateSchemaVersion();
                 }
+                log.info("Migrating RBAC database schema and seed data...");
+                rbacDatabaseMigrator.migrate();
                 log.info("Upgrade finished successfully!");
 
             } else {
@@ -165,6 +171,8 @@ public class ThingsboardInstallService {
                     log.info("Loading demo data...");
                     systemDataLoaderService.loadDemoData();
                 }
+                log.info("Migrating RBAC database schema and seed data...");
+                rbacDatabaseMigrator.migrate();
                 log.info("Installation finished successfully!");
             }
         } catch (Exception e) {
