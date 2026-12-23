@@ -32,6 +32,7 @@ import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.auth.iotbridge.IoTAssertionVerifier;
 import org.thingsboard.server.service.security.auth.iotbridge.IoTProvisionService;
+import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
@@ -55,6 +56,7 @@ public class IoTBridgeController {
     private final IoTAssertionVerifier assertionVerifier;
     private final IoTProvisionService provisionService;
     private final JwtTokenFactory tokenFactory;
+    private final JwtSettingsService jwtSettingsService;
 
     @PostMapping("/exchange")
     public ResponseEntity<?> exchange(@RequestBody ExchangeRequest request) throws ThingsboardException {
@@ -67,9 +69,14 @@ public class IoTBridgeController {
         SecurityUser securityUser = toSecurityUser(result.user());
         Map<String, Object> extraClaims = buildExtraClaims(claims);
         JwtPair pair = tokenFactory.createTokenPair(securityUser, extraClaims);
+        // 返回体字段与原 JwtPair 保持一致，仅追加 expiresIn（访问令牌剩余有效秒数），便于排水平台计算续期时间
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("token", pair.getToken());
+        body.put("refreshToken", pair.getRefreshToken());
         // expose the effective role so the water platform can react (TENANT_ADMIN = project admin, TENANT_VIEWER = staff)
-        pair.setScope(result.user().getAuthority());
-        return new ResponseEntity<>(pair, HttpStatus.OK);
+        body.put("scope", result.user().getAuthority());
+        body.put("expiresIn", jwtSettingsService.getJwtSettings().getTokenExpirationTime());
+        return new ResponseEntity<>(body, HttpStatus.OK);
     }
 
     @PostMapping("/provision")
