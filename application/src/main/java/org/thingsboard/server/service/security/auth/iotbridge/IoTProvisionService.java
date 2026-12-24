@@ -72,6 +72,9 @@ public class IoTProvisionService {
 
     public static final String ROLE_PROJECT_ADMIN = "PROJECT_ADMIN";
 
+    /** 定时任务调度机器账号在排水侧的固定用户 ID，每个项目租户下各映射一个 TENANT_ADMIN 账号。 */
+    public static final String SCHEDULER_WATER_USER_ID = "svc-scheduler";
+
     private static final String LOGIN_PREFIX = "sso-";
     private static final String LOGIN_DOMAIN_SUFFIX = ".iot";
     /** SSO 账号首次开通时使用的统一初始密码，用户登录后可通过“修改密码”自行更改。 */
@@ -89,15 +92,33 @@ public class IoTProvisionService {
      * Ensures the project tenant and the account exist, and keeps the account role in sync with the assertion.
      */
     public synchronized ProvisionResult ensureAccount(Claims claims) throws ThingsboardException {
-        String waterUserId = trimToNull(claims.getSubject());
-        String projectId = trimToNull(readTopClaim(claims, "projectId"));
-        String projectName = trimToNull(readTopClaim(claims, "projectName"));
-        List<String> roles = readRoles(claims);
-        String waterLogin = trimToNull(readProfileClaim(claims, "login"));
-        String userName = trimToNull(readProfileClaim(claims, "userName"));
-        String firstName = trimToNull(readProfileClaim(claims, "firstName"));
-        String jobNumber = trimToNull(readProfileClaim(claims, "jobNumber"));
+        return doEnsureAccount(
+                trimToNull(claims.getSubject()),
+                trimToNull(readTopClaim(claims, "projectId")),
+                trimToNull(readTopClaim(claims, "projectName")),
+                readRoles(claims),
+                trimToNull(readProfileClaim(claims, "login")),
+                trimToNull(readProfileClaim(claims, "userName")),
+                trimToNull(readProfileClaim(claims, "firstName")),
+                trimToNull(readProfileClaim(claims, "jobNumber")),
+                trimToNull(readTopClaim(claims, WATER_ORG_ID)),
+                trimToNull(readTopClaim(claims, WATER_AREA_ID)));
+    }
 
+    /**
+     * 确保指定项目租户下存在调度机器账号（svc-scheduler -> sso-svc-scheduler@&lt;projectId&gt;.iot，TENANT_ADMIN），
+     * 供定时任务 API 密钥管理使用。仅要求账号存在，不创建租户；调用方需先确认项目租户已开通。
+     */
+    public ProvisionResult ensureSchedulerAccount(String projectId, String projectName) throws ThingsboardException {
+        return doEnsureAccount(SCHEDULER_WATER_USER_ID, projectId,
+                projectName != null && !projectName.isBlank() ? projectName : "Scheduler Project " + projectId,
+                List.of(ROLE_PROJECT_ADMIN), null, null, null, null, null, null);
+    }
+
+    private synchronized ProvisionResult doEnsureAccount(String waterUserId, String projectId, String projectName,
+                                                         List<String> roles, String waterLogin, String userName,
+                                                         String firstName, String jobNumber, String orgId,
+                                                         String areaId) throws ThingsboardException {
         if (waterUserId == null) {
             throw new ThingsboardException("Assertion subject (water user id) is missing", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
@@ -135,7 +156,7 @@ public class IoTProvisionService {
             }
         }
 
-        Tenant tenant = resolveTenant(projectId, projectName != null ? projectName : userName, claims);
+        Tenant tenant = resolveTenant(projectId, projectName != null ? projectName : userName, orgId, areaId);
 
         // 1. Existing mapping -> sync login email and role
         if (mappedUserId != null) {
@@ -180,8 +201,8 @@ public class IoTProvisionService {
         info.put(WATER_PROJECT_ID, projectId);
         putIfPresent(info, WATER_EMAIL, waterLogin);
         putIfPresent(info, "jobNumber", jobNumber);
-        putIfPresent(info, WATER_ORG_ID, readTopClaim(claims, WATER_ORG_ID));
-        putIfPresent(info, WATER_AREA_ID, readTopClaim(claims, WATER_AREA_ID));
+        putIfPresent(info, WATER_ORG_ID, orgId);
+        putIfPresent(info, WATER_AREA_ID, areaId);
         user.setAdditionalInfo(info);
         try {
             user = userService.saveUser(tenant.getId(), user);
@@ -255,7 +276,7 @@ public class IoTProvisionService {
         return new LoginNameResult(loginName, exists);
     }
 
-    private Tenant resolveTenant(String projectId, String title, Claims claims) {
+    private Tenant resolveTenant(String projectId, String title, String orgId, String areaId) {
         UUID tenantId = ssoAccountDao.findTenantIdByProjectId(projectId);
         if (tenantId != null) {
             Tenant tenant = tenantService.findTenantById(new TenantId(tenantId));
@@ -267,8 +288,8 @@ public class IoTProvisionService {
         tenant.setTitle(title);
         var info = JacksonUtil.newObjectNode();
         info.put(WATER_PROJECT_ID, projectId);
-        putIfPresent(info, WATER_ORG_ID, readTopClaim(claims, WATER_ORG_ID));
-        putIfPresent(info, WATER_AREA_ID, readTopClaim(claims, WATER_AREA_ID));
+        putIfPresent(info, WATER_ORG_ID, orgId);
+        putIfPresent(info, WATER_AREA_ID, areaId);
         tenant.setAdditionalInfo(info);
         try {
             tenant = tenantService.saveTenant(tenant);
