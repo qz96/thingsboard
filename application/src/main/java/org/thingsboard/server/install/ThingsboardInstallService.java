@@ -9,6 +9,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
 import org.thingsboard.server.service.install.DatabaseEntitiesUpgradeService;
 import org.thingsboard.server.service.install.DatabaseSchemaSettingsService;
@@ -22,6 +23,10 @@ import org.thingsboard.server.service.install.TsLatestDatabaseSchemaService;
 import org.thingsboard.server.service.install.migrate.TsLatestMigrateService;
 import org.thingsboard.server.service.install.update.CacheCleanupService;
 import org.thingsboard.server.service.install.update.DataUpdateService;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Service
 @Profile("install")
@@ -80,6 +85,13 @@ public class ThingsboardInstallService {
     private RbacDatabaseMigrator rbacDatabaseMigrator;
 
     @Autowired
+    private org.thingsboard.server.service.install.AttributePushDatabaseMigrator attributePushDatabaseMigrator;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+
+    @Autowired
     private DatabaseSchemaSettingsService databaseSchemaVersionService;
 
     public void performInstall() {
@@ -121,6 +133,7 @@ public class ThingsboardInstallService {
                 }
                 log.info("Migrating RBAC database schema and seed data...");
                 rbacDatabaseMigrator.migrate();
+                installForkExtraSchemas();
                 log.info("Upgrade finished successfully!");
 
             } else {
@@ -173,6 +186,9 @@ public class ThingsboardInstallService {
                 }
                 log.info("Migrating RBAC database schema and seed data...");
                 rbacDatabaseMigrator.migrate();
+                log.info("Migrating attribute push database schema...");
+                attributePushDatabaseMigrator.migrate();
+                installForkExtraSchemas();
                 log.info("Installation finished successfully!");
             }
         } catch (Exception e) {
@@ -180,6 +196,29 @@ public class ThingsboardInstallService {
             throw new ThingsboardInstallException("Unexpected error during ThingsBoard installation!", e);
         } finally {
             SpringApplication.exit(context);
+        }
+    }
+
+    /**
+     * fork 自带的补充 schema（此前仅存在于升级脚本或从未执行，全新库缺表导致前端报 Database error）。
+     * 脚本均幂等（CREATE TABLE IF NOT EXISTS），安装与升级分支均执行：
+     * <ul>
+     *     <li>sql/schema-android-app.sql：移动中心 → 下载二维码配置（tb_android_app_display）。</li>
+     * </ul>
+     */
+    private void installForkExtraSchemas() {
+        List<String> scripts = List.of(
+                "sql/schema-android-app.sql");
+        for (String location : scripts) {
+            try {
+                String sql = FileCopyUtils.copyToString(new InputStreamReader(
+                        context.getResource("classpath:" + location).getInputStream(),
+                        StandardCharsets.UTF_8));
+                jdbcTemplate.execute(sql);
+                log.info("Fork extra schema installed (idempotent): {}", location);
+            } catch (Exception e) {
+                log.warn("Failed to install fork extra schema: {}", location, e);
+            }
         }
     }
 
