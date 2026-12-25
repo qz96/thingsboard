@@ -1,0 +1,8 @@
+<mat-tab-group [(selectedIndex)]="activeTabIndex" class="tb-attribute-push-tabs">
+  <mat-tab [label]="'attribute-push.create' | translate">
+    <tb-attribute-push-create (taskCreated)="onTaskCreated()"></tb-attribute-push-create>
+  </mat-tab>
+  <mat-tab [label]="'attribute-push.tasks' | translate">
+    <tb-attribute-push-tasks></tb-attribute-push-tasks>
+  </mat-tab>
+</mat-tab-group>

@@ -1,0 +1,19 @@
+.ap-tasks-wrapper {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .ap-tasks-search {
+    width: 320px;
+  }
+}
+
+.ap-task-row {
+  cursor: pointer;
+}
+
+.ap-progress-text {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.54);
+}

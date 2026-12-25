@@ -1,0 +1,11 @@
+.tb-attribute-push-tabs {
+  height: 100%;
+
+  ::ng-deep .mat-tab-body-wrapper {
+    height: calc(100% - 48px);
+  }
+
+  ::ng-deep .mat-tab-body {
+    overflow: auto;
+  }
+}

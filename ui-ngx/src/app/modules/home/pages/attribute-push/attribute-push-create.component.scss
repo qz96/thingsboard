@@ -1,0 +1,132 @@
+.ap-create-wrapper {
+  padding: 16px;
+  height: 100%;
+  overflow: auto;
+
+  ::ng-deep .mat-horizontal-stepper-wrapper {
+    height: auto;
+  }
+}
+
+.ap-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 860px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.ap-step-devices {
+  max-width: none;
+}
+
+.ap-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  .ap-filter-profile {
+    width: 260px;
+  }
+
+  .ap-filter-state {
+    width: 160px;
+  }
+
+  .ap-filter-search {
+    width: 280px;
+  }
+}
+
+.ap-target-hint {
+  margin-top: 0;
+}
+
+.ap-attr-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  .ap-scope-field {
+    width: 260px;
+  }
+}
+
+.ap-json-actions {
+  display: flex;
+  gap: 12px;
+
+  .ap-hidden-input {
+    display: none;
+  }
+}
+
+.ap-field-hint {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.54);
+  margin-top: -8px;
+}
+
+.ap-field-error {
+  font-size: 12px;
+  color: #f44336;
+  margin-top: -8px;
+}
+
+.ap-device-table {
+  width: 100%;
+
+  .ap-no-data {
+    text-align: center;
+    padding: 16px 0;
+    color: rgba(0, 0, 0, 0.54);
+  }
+}
+
+.ap-json-field {
+  textarea {
+    font-family: monospace;
+    line-height: 1.4;
+  }
+}
+
+.ap-step-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.ap-preview-block {
+  margin-bottom: 8px;
+}
+
+.ap-preview-count {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ap-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .ap-preview-item {
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+
+  .ap-preview-more {
+    color: rgba(0, 0, 0, 0.54);
+    font-size: 12px;
+    align-self: center;
+  }
+}
+
+.ap-preview-empty {
+  color: rgba(0, 0, 0, 0.54);
+}

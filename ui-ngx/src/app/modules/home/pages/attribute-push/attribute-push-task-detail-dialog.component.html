@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>
+  {{ task ? task.name : ('attribute-push.task-detail' | translate) }}
+</h2>
+<mat-dialog-content class="ap-detail-content" *ngIf="task">
+  <div class="ap-detail-options">
+    <div class="ap-options-title">{{ 'attribute-push.task-options' | translate }}</div>
+    <div class="ap-options-grid">
+      <div><span class="ap-opt-label">{{ 'attribute-push.scope' | translate }}:</span>
+        {{ task.scope === 'SHARED_SCOPE' ? ('attribute-push.shared-scope' | translate) : ('attribute-push.server-scope' | translate) }}
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.creator' | translate }}:</span>{{ task.creator || '—' }}</div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.created-time' | translate }}:</span>
+        {{ task.createdTime | date:'yyyy-MM-dd HH:mm:ss' }}
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.device-profile' | translate }}:</span>
+        {{ task.deviceFilter?.deviceProfileId ? (profileName || '—') : ('attribute-push.all-profiles' | translate) }}
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.device-state' | translate }}:</span>
+        {{ task.deviceFilter?.active === true ? ('attribute-push.state-active' | translate)
+           : task.deviceFilter?.active === false ? ('attribute-push.state-inactive' | translate)
+           : ('attribute-push.state-all' | translate) }}
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.name-or-label' | translate }}:</span>
+        {{ task.deviceFilter?.textSearch || '—' }}
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.only-keys' | translate }}:</span>
+        <ng-container *ngIf="task.onlyKeys?.length; else allAttrs">
+          <span class="ap-only-key" *ngFor="let k of task.onlyKeys">{{ k }}</span>
+        </ng-container>
+        <ng-template #allAttrs>{{ 'attribute-push.all-attributes' | translate }}</ng-template>
+      </div>
+      <div><span class="ap-opt-label">{{ 'attribute-push.auto-inc-version' | translate }}:</span>
+        {{ task.autoIncVersion ? ('attribute-push.yes' | translate) : ('attribute-push.no' | translate) }}
+      </div>
+    </div>
+    <div class="ap-options-json">
+      <div class="ap-opt-label">{{ 'attribute-push.attributes-json' | translate }}</div>
+      <pre class="ap-attrs-pre">{{ task.attributes | json }}</pre>
+    </div>
+  </div>
+
+  <div class="ap-detail-summary">
+    <span>{{ 'attribute-push.progress' | translate }}: {{ progressPercent(task) }}%</span>
+    <span>{{ 'attribute-push.progress-detail' | translate:{total: task.totalCnt, ok: task.successCnt, fail: task.failCnt} }}</span>
+    <span>{{ taskTag(task.status).label }}</span>
+  </div>
+  <mat-progress-bar mode="determinate" [value]="progressPercent(task)"></mat-progress-bar>
+
+  <div class="ap-detail-toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ap-status-filter">
+      <mat-label>{{ 'attribute-push.status-filter' | translate }}</mat-label>
+      <mat-select [(ngModel)]="itemStatus" (selectionChange)="onStatusFilterChange()">
+        <mat-option [value]="null">{{ 'attribute-push.status-all' | translate }}</mat-option>
+        <mat-option [value]="0">{{ 'attribute-push.item-pending' | translate }}</mat-option>
+        <mat-option [value]="2">{{ 'attribute-push.item-success' | translate }}</mat-option>
+        <mat-option [value]="3">{{ 'attribute-push.item-failed' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-stroked-button color="warn" [disabled]="task.failCnt === 0 || task.status === 1"
+            (click)="retryFailed()">
+      {{ 'attribute-push.retry-all-failed' | translate:{count: task.failCnt} }}
+    </button>
+    <button mat-stroked-button [disabled]="!allFailedSelected() || task.status === 1" (click)="retrySelected()">
+      {{ 'attribute-push.retry-selected' | translate:{count: selection.size} }}
+    </button>
+  </div>
+
+  <table mat-table [dataSource]="items" class="ap-items-table">
+    <ng-container matColumnDef="select">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let item">
+        <mat-checkbox [checked]="selection.has(item.id)" [disabled]="item.status !== 3"
+                      (change)="toggleSelection(item.id, $event.checked)"></mat-checkbox>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="deviceName">
+      <th mat-header-cell *matHeaderCellDef>{{ 'attribute-push.device-name' | translate }}</th>
+      <td mat-cell *matCellDef="let item">{{ item.deviceName }}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>{{ 'attribute-push.status' | translate }}</th>
+      <td mat-cell *matCellDef="let item">{{ itemTag(item.status).label }}</td>
+    </ng-container>
+    <ng-container matColumnDef="errorMsg">
+      <th mat-header-cell *matHeaderCellDef>{{ 'attribute-push.error-msg' | translate }}</th>
+      <td mat-cell *matCellDef="let item" class="ap-error-cell" [title]="item.errorMsg">
+        {{ localizeError(item.errorMsg) }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="attempts">
+      <th mat-header-cell *matHeaderCellDef>{{ 'attribute-push.attempts' | translate }}</th>
+      <td mat-cell *matCellDef="let item">{{ item.attempts }}</td>
+    </ng-container>
+    <ng-container matColumnDef="lastTime">
+      <th mat-header-cell *matHeaderCellDef>{{ 'attribute-push.last-time' | translate }}</th>
+      <td mat-cell *matCellDef="let item">{{ item.lastTime ? (item.lastTime | date:'yyyy-MM-dd HH:mm:ss') : '—' }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+
+  <mat-paginator [length]="totalCount" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                 [pageSizeOptions]="[20, 50, 100]" (page)="onPageChange($event)"></mat-paginator>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'action.close' | translate }}</button>
+</mat-dialog-actions>
