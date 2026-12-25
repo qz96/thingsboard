@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 @import '../../../../../scss/constants';
 
+.ap-io-btn-text {
+  margin-inline-start: 4px;
+}
+
 :host {
   width: 100%;
   height: 100%;

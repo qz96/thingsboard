@@ -1,0 +1,27 @@
+<h2 mat-dialog-title>{{ 'attribute.import-attributes-title' | translate }}</h2>
+<mat-dialog-content>
+  <div class="import-attributes-desc">{{ 'attribute.import-attributes-desc' | translate }}</div>
+  <div class="import-attributes-actions">
+    <button mat-stroked-button type="button" (click)="fileInput.click()">
+      {{ 'attribute-push.import-json' | translate }}
+    </button>
+    <input #fileInput type="file" accept="application/json,.json" class="ap-hidden-input"
+           (change)="onFileSelected($event)">
+    <span class="import-attributes-summary" *ngIf="isValid">
+      {{ 'attribute.import-attributes-summary' | translate:{shared: sharedCount, server: serverCount} }}
+    </span>
+    <span class="import-attributes-error" *ngIf="!isValid && jsonText.trim()">
+      {{ 'attribute.invalid-import-format' | translate }}
+    </span>
+  </div>
+  <mat-form-field appearance="outline" class="import-attributes-json">
+    <mat-label>{{ 'attribute.attributes-json' | translate }}</mat-label>
+    <textarea matInput [(ngModel)]="jsonText" rows="14" spellcheck="false"></textarea>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'action.close' | translate }}</button>
+  <button mat-raised-button type="button" color="primary" [disabled]="!isValid" (click)="import()">
+    {{ 'attribute.import-attributes' | translate }}
+  </button>
+</mat-dialog-actions>

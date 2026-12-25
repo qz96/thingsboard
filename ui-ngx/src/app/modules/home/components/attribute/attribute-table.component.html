@@ -22,6 +22,24 @@
           </mat-form-field>
         </div>
         <span class="flex-1"></span>
+        <button mat-stroked-button
+                *ngIf="importExportVisible"
+                [disabled]="isLoading$ | async"
+                (click)="exportAllAttributes($event)"
+                matTooltip="{{ 'attribute.export-attributes' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>download</mat-icon>
+          <span class="ap-io-btn-text" translate>attribute.export-attributes</span>
+        </button>
+        <button mat-stroked-button
+                *ngIf="importExportVisible"
+                [disabled]="isLoading$ | async"
+                (click)="importAttributes($event)"
+                matTooltip="{{ 'attribute.import-attributes' | translate }}"
+                matTooltipPosition="above">
+          <mat-icon>upload</mat-icon>
+          <span class="ap-io-btn-text" translate>attribute.import-attributes</span>
+        </button>
         <button mat-icon-button
                 *ngIf="attributeScope !== attributeScopeTypes.CLIENT_SCOPE && !disableAddTelemetry"
                 [disabled]="isLoading$ | async"

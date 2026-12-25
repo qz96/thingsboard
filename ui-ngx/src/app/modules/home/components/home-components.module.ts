@@ -20,6 +20,7 @@ import { AlarmTableComponent } from '@home/components/alarm/alarm-table.componen
 import { AttributeTableComponent } from '@home/components/attribute/attribute-table.component';
 import { DeviceHistoricalTelemetryTableComponent } from '@home/components/attribute/device-historical-telemetry-table.component';
 import { AddAttributeDialogComponent } from '@home/components/attribute/add-attribute-dialog.component';
+import { ImportAttributesDialogComponent } from '@home/components/attribute/import-attributes-dialog.component';
 import { EditAttributeValuePanelComponent } from '@home/components/attribute/edit-attribute-value-panel.component';
 import { DashboardComponent } from '@home/components/dashboard/dashboard.component';
 import { WidgetComponent } from '@home/components/widget/widget.component';
@@ -220,6 +221,7 @@ import { EventsDialogComponent } from '@home/dialogs/events-dialog.component';
       AttributeTableComponent,
       DeviceHistoricalTelemetryTableComponent,
       AddAttributeDialogComponent,
+      ImportAttributesDialogComponent,
       EditAttributeValuePanelComponent,
       DeleteTimeseriesPanelComponent,
       AliasesEntitySelectPanelComponent,

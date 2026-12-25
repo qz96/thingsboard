@@ -49,6 +49,10 @@ import {
   AddAttributeDialogComponent,
   AddAttributeDialogData
 } from '@home/components/attribute/add-attribute-dialog.component';
+import {
+  ImportAttributesDialogComponent,
+  ImportAttributesDialogData
+} from '@home/components/attribute/import-attributes-dialog.component';
 import { ConnectedPosition, Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import {
   EDIT_ATTRIBUTE_VALUE_PANEL_DATA,
@@ -323,6 +327,59 @@ export class AttributeTableComponent extends PageComponent implements AfterViewI
     }
 
     this.dialog.open<AddAttributeDialogComponent, AddAttributeDialogData, boolean>(AddAttributeDialogComponent, {
+      disableClose: true,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data
+    }).afterClosed().subscribe(
+      (res) => {
+        if (res) {
+          this.reloadAttributes();
+        }
+      }
+    );
+  }
+
+  /** 是否显示导入/导出属性按钮：设备实体的共享/服务端属性页签 */
+  get importExportVisible(): boolean {
+    return this.entityIdValue?.entityType === EntityType.DEVICE &&
+      (this.attributeScope === AttributeScope.SHARED_SCOPE || this.attributeScope === AttributeScope.SERVER_SCOPE);
+  }
+
+  /** 导出当前设备全部共享属性与服务端属性 JSON（格式与导入一致） */
+  exportAllAttributes($event?: Event) {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    forkJoin([
+      this.attributeService.getEntityAttributes(this.entityIdValue, AttributeScope.SHARED_SCOPE),
+      this.attributeService.getEntityAttributes(this.entityIdValue, AttributeScope.SERVER_SCOPE)
+    ]).pipe(takeUntil(this.destroy$)).subscribe(([shared, server]) => {
+      const toObj = (list: Array<AttributeData>) => {
+        const obj: {[key: string]: any} = {};
+        (list || []).forEach(a => obj[a.key] = a.value);
+        return obj;
+      };
+      const payload = {
+        SHARED_SCOPE: toObj(shared),
+        SERVER_SCOPE: toObj(server)
+      };
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'}));
+      link.download = `attributes-${this.entityIdValue.id}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  }
+
+  /** 导入属性弹窗（仅针对当前设备覆盖写入） */
+  importAttributes($event?: Event) {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    const data: ImportAttributesDialogData = {
+      entityId: this.entityIdValue
+    };
+    this.dialog.open<ImportAttributesDialogComponent, ImportAttributesDialogData, boolean>(ImportAttributesDialogComponent, {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
       data
