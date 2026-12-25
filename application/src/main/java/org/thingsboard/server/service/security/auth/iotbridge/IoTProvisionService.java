@@ -87,6 +87,9 @@ public class IoTProvisionService {
     private final SsoAccountDao ssoAccountDao;
     private final TbLogEntityActionService logEntityActionService;
     private final BCryptPasswordEncoder passwordEncoder;
+    private final org.thingsboard.server.service.install.InstallScripts installScripts;
+    private final org.thingsboard.server.dao.rule.RuleChainService ruleChainService;
+    private final org.thingsboard.server.service.entitiy.tenant.TbTenantService tbTenantService;
 
     /**
      * Ensures the project tenant and the account exist, and keeps the account role in sync with the assertion.
@@ -281,6 +284,7 @@ public class IoTProvisionService {
         if (tenantId != null) {
             Tenant tenant = tenantService.findTenantById(new TenantId(tenantId));
             if (tenant != null) {
+                ensureRootRuleChain(tenant);
                 return tenant;
             }
         }
@@ -292,7 +296,11 @@ public class IoTProvisionService {
         putIfPresent(info, WATER_AREA_ID, areaId);
         tenant.setAdditionalInfo(info);
         try {
-            tenant = tenantService.saveTenant(tenant);
+            // 必须走标准租户创建服务：规则链/Edge 链/看板在 saveTenant 回调中先于默认设备、
+            // 资产 profile 创建，保证租户 actor 首次 initRuleChains 时根规则链已存在；
+            // 用单参 saveTenant 会导致 profile 等实体的生命周期消息先触发 actor 初始化，
+            // rootChainActor 缓存为空，该租户设备 RPC 反控全部 504（No Root Chain）
+            tenant = tbTenantService.save(tenant);
         } catch (Exception e) {
             // 多实例并发首次开户时，另一实例可能已创建同一 projectId 的租户：回查并复用
             UUID existingId = ssoAccountDao.findTenantIdByProjectId(projectId);
@@ -301,13 +309,32 @@ public class IoTProvisionService {
                 if (existing != null) {
                     log.info("[SSO] Tenant for project [{}] was created concurrently, reusing [{}]",
                             projectId, existing.getTitle());
+                    ensureRootRuleChain(existing);
                     return existing;
                 }
             }
-            throw e;
+            throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
+        ensureRootRuleChain(tenant);
         log.info("[SSO] Created tenant [{}] for project [{}]", tenant.getTitle(), projectId);
         return tenant;
+    }
+
+    /**
+     * 确保项目租户已分配默认根规则链。SSO 开户直接 saveTenant 不走标准租户创建流程，
+     * 缺根规则链会导致该租户设备 RPC 反控经规则引擎路由时报 "No Root Chain" 全部 504
+     * （共享属性推送不走规则引擎，故仅 RPC 受影响）。存量租户在此处一并修复；规则链创建
+     * 仅在缺失时执行，避免每次登录重复创建。
+     */
+    private void ensureRootRuleChain(Tenant tenant) {
+        try {
+            if (ruleChainService.getRootTenantRuleChain(tenant.getId()) == null) {
+                installScripts.createDefaultRuleChains(tenant.getId());
+                log.info("[SSO] Assigned default root rule chain to tenant [{}]", tenant.getTitle());
+            }
+        } catch (Exception e) {
+            log.warn("[SSO] Failed to ensure root rule chain for tenant [{}]", tenant.getTitle(), e);
+        }
     }
 
     private void syncRole(Tenant tenant, User user, Authority targetAuthority, String projectId, List<String> roles,
