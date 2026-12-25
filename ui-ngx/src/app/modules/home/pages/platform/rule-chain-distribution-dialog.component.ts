@@ -51,6 +51,7 @@ export class RuleChainDistributionDialogComponent implements OnInit {
   result: SyncRuleChainResult = null;
   checking = false;
   loading = false;
+  regionSearch = '';
 
   strategies = [
     { value: ExistingTargetStrategy.SKIP, label: '跳过 (SKIP)' },
@@ -84,6 +85,36 @@ export class RuleChainDistributionDialogComponent implements OnInit {
 
   get targetRegions(): Array<RegionOverview> {
     return this.data.regions.filter(region => region.tenantId !== this.data.ruleChain.tenantId);
+  }
+
+  /** 按搜索词过滤后的可选区域列表 */
+  get filteredRegions(): Array<RegionOverview> {
+    const search = this.regionSearch ? this.regionSearch.trim().toLowerCase() : '';
+    return this.targetRegions.filter(region =>
+      !search || (region.title || region.tenantId || '').toLowerCase().includes(search));
+  }
+
+  /** 已选区域名称摘要（提交前核对用） */
+  get selectedRegionsSummary(): Array<string> {
+    return this.targetRegions
+      .filter(region => this.targetTenantIds.includes(region.tenantId))
+      .map(region => region.title || region.tenantId);
+  }
+
+  onRegionSearchChange(): void {
+    // 搜索仅影响列表过滤，不改变已选集合
+  }
+
+  selectAllFiltered(): void {
+    for (const region of this.filteredRegions) {
+      if (!this.targetTenantIds.includes(region.tenantId)) {
+        this.targetTenantIds = this.targetTenantIds.concat(region.tenantId);
+      }
+    }
+  }
+
+  clearSelection(): void {
+    this.targetTenantIds = [];
   }
 
   isTargetSelected(tenantId: string): boolean {

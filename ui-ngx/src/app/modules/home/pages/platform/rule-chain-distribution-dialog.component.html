@@ -41,13 +41,29 @@
 
   <div class="form-block">
     <div class="block-title">目标区域</div>
-    <div class="region-grid">
-      <mat-checkbox *ngFor="let region of targetRegions; trackBy: trackByTenant"
+    <div class="region-search-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="region-search-field">
+        <mat-label>搜索区域</mat-label>
+        <input matInput [(ngModel)]="regionSearch" (ngModelChange)="onRegionSearchChange()">
+      </mat-form-field>
+      <button mat-stroked-button type="button" (click)="selectAllFiltered()">
+        全选过滤结果
+      </button>
+      <button mat-stroked-button type="button" (click)="clearSelection()">
+        清空已选
+      </button>
+      <span class="region-count">已选 {{ targetTenantIds.length }} / 共 {{ filteredRegions.length }}</span>
+    </div>
+    <div class="region-list">
+      <mat-checkbox *ngFor="let region of filteredRegions; trackBy: trackByTenant"
                     [checked]="isTargetSelected(region.tenantId)"
                     (change)="toggleTarget(region.tenantId, $event.checked)">
         {{ region.title || region.tenantId }}
       </mat-checkbox>
-      <div class="region-empty" *ngIf="!targetRegions.length">暂无其他区域可选</div>
+      <div class="region-empty" *ngIf="!filteredRegions.length">暂无其他区域可选</div>
+    </div>
+    <div class="region-selected-chips" *ngIf="selectedRegionsSummary.length">
+      <span class="region-chip" *ngFor="let name of selectedRegionsSummary">{{ name }}</span>
     </div>
 
     <div class="strategy-row">
