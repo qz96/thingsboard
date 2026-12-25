@@ -547,3 +547,25 @@ BEGIN
 
     RAISE NOTICE '菜单分组与新版 Vue3 对齐完成（v6）';
 END $$;
+
+-- ============ 属性下发（设备配置下发）菜单（幂等，v7） ============
+-- 入口：资产中心 → 实体 → 设备配置下发，路径 /entities/device-config-push，仅租户管理员可见（写操作功能）。
+DO $$
+DECLARE
+    device_config_push_id uuid := '20000000-0000-0000-0000-0000000000c1';
+    tenant_role_id        uuid := '10000000-0000-0000-0000-000000000002';
+BEGIN
+    INSERT INTO tb_menu (id, created_time, menu_id, parent_id, name, path, icon, menu_type, sort_order, status)
+    VALUES (device_config_push_id, (extract(epoch from now()) * 1000)::bigint,
+            'device_config_push',
+            (SELECT id FROM tb_menu WHERE menu_id = 'entities'),
+            '设备配置下发', '/entities/device-config-push', 'system_update', 2, 50, 1)
+    ON CONFLICT (menu_id) DO NOTHING;
+
+    -- 租户管理员授权（父级目录 entities/asset_center 已有授权）
+    INSERT INTO tb_role_menu (role_id, menu_id)
+    SELECT tenant_role_id, id FROM tb_menu WHERE menu_id = 'device_config_push'
+    ON CONFLICT (role_id, menu_id) DO NOTHING;
+
+    RAISE NOTICE '属性下发菜单种子完成（v7）';
+END $$;

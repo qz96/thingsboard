@@ -87,6 +87,7 @@ export enum MenuId {
   assets = 'assets',
   entity_views = 'entity_views',
   gateways = 'gateways',
+  device_config_push = 'device_config_push',
   profiles = 'profiles',
   device_profiles = 'device_profiles',
   asset_profiles = 'asset_profiles',
@@ -653,6 +654,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.device_config_push,
+    {
+      id: MenuId.device_config_push,
+      name: '设备配置下发',
+      type: 'link',
+      path: '/entities/device-config-push',
+      icon: 'system_update'
+    }
+  ],
+  [
     MenuId.profiles,
     {
       id: MenuId.profiles,
@@ -1060,7 +1071,8 @@ const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
               {id: MenuId.devices},
               {id: MenuId.assets},
               {id: MenuId.entity_views},
-              {id: MenuId.gateways}
+              {id: MenuId.gateways},
+              {id: MenuId.device_config_push}
             ]
           },
           {
